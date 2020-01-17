@@ -1,130 +1,129 @@
 # pulsar-lite
 
 [![Deploy pulsar-lite to GitHub Pages](https://github.com/lorenhey/pulsar-lite/actions/workflows/deploy.yml/badge.svg)](https://github.com/lorenhey/pulsar-lite/actions/workflows/deploy.yml)
-[![Live Demo](https://img.shields.io/badge/demo-GitHub%20Pages-blue.svg)](https://lorenhey.github.io/pulsar-lite/)
-[![Python Version](https://img.shields.io/badge/python-3.10%2B-brightgreen.svg)](https://www.python.org/)
-[![Version](https://img.shields.io/badge/version-2.0.0-orange.svg)](https://github.com/lorenhey/pulsar-lite/releases/tag/v2.0.0)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Sitio web](https://img.shields.io/badge/web-GitHub%20Pages-1b2e3c.svg)](https://lorenhey.github.io/pulsar-lite/)
+[![Python Version](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
 
-**pulsar-lite** es un banco de trabajo interactivo para radioastronomía y análisis de púlsares: permite simular e inspeccionar espectros dinámicos en datos de radiofrecuencia (filterbank), calcular retardos de dispersión en plasma frío interestelar, dedispersar incoherentemente, plegar series temporales por época (epoch folding) y explorar resonancias de Dispersion Measure (DM).
+**pulsar-lite** es una herramienta ligera de radioastronomía para inspeccionar observaciones de púlsares conocidos o candidatos concretos: visualizar espectros dinámicos, corregir la dispersión del plasma frío interestelar mediante **dedispersión incoherente**, plegar por época (*epoch folding*), comprobar la coherencia temporal en subintegraciones y explorar localmente el barrido de *Dispersion Measure* (DM).
 
-> **Demostración Interactiva en Vivo**: [https://lorenhey.github.io/pulsar-lite/](https://lorenhey.github.io/pulsar-lite/) (100% cliente web, sin dependencias de backend, con renderizado SVG y fórmulas KaTeX).
+> Aplicación web estática (100 % en cliente, sin backend ni CDN externos): [https://lorenhey.github.io/pulsar-lite/](https://lorenhey.github.io/pulsar-lite/)
 
 ---
 
-## 🌌 Fundamento Físico y Matemático
+## Fundamento físico y convenciones
 
-### 1. Dispersión en Plasma Frío Interestelar
-Al propagarse a través del medio interestelar (ISM), la radiación electromagnética interactúa con los electrones libres del plasma. La relación de dispersión en plasma no magnetizado viene dada por:
-
-$$\omega^2 = \omega_p^2 + c^2 k^2$$
-
-donde la frecuencia de plasma es $\omega_p = \sqrt{n_e e^2 / (\epsilon_0 m_e)}$. Debido a que la velocidad de grupo $v_g = d\omega/dk = c\sqrt{1 - \omega_p^2/\omega^2} < c$, las frecuencias más bajas viajan más lentamente que las frecuencias más altas.
-
-El tiempo de retardo diferencial entre una frecuencia $\nu$ y una frecuencia de referencia $\nu_{\text{ref}}$ (típicamente el canal superior de la banda) responde a:
+### 1. Dispersión en plasma frío interestelar
+Al propagarse por el medio interestelar (ISM), las ondas de radio interactúan con los electrones libres del plasma frío. El retardo temporal diferencial entre una frecuencia $\nu$ y una frecuencia de referencia $\nu_{\text{ref}}$ es:
 
 $$\Delta t(\nu) = \mathcal{D} \cdot \text{DM} \cdot \left(\frac{1}{\nu^2} - \frac{1}{\nu_{\text{ref}}^2}\right)$$
 
-con la constante de dispersión astrofísica:
+con la constante de dispersión astrofísica adoptada por convención en cronometría de púlsares (Lorimer & Kramer; TEMPO / TEMPO2 / PRESTO):
 
-$$\mathcal{D} = \frac{e^2}{2\pi m_e c} \approx 4148.808\text{ MHz}^2\text{ pc}^{-1}\text{ cm}^3\text{ s}$$
+$$\mathcal{D} = \frac{1}{2.41 \times 10^{-4}} \approx 4148.808\ \text{MHz}^2\,\text{pc}^{-1}\,\text{cm}^3\,\text{s}$$
 
-y la Medida de Dispersión (DM) definida como la densidad de columna de electrones libres a lo largo de la línea de visión al púlsar de distancia $d$:
+y la medida de dispersión definida como la densidad de columna de electrones libres a lo largo de la línea de visión:
 
-$$\text{DM} = \int_0^d n_e(l) \, dl \quad \left[\text{pc}\cdot\text{cm}^{-3}\right]$$
+$$\text{DM} = \int_0^d n_e(l)\,dl \quad [\text{pc}\,\text{cm}^{-3}]$$
 
-### 2. Smearing Intracanal
-Dentro de cada canal de ancho de banda finito $\Delta\nu_{\text{ch}}$, la dispersión introduce un ensanchamiento instrumental no corregible por métodos incoherentes:
+### 2. Dedispersión incoherente y smearing intracanal
+Para datos detectados y canalizados (*search mode* en SIGPROC `.fil` o PSRFITS), `pulsar-lite` realiza **dedispersión incoherente** por desplazamiento temporal entero de canales (marcando con `NaN` los bordes sin cobertura para evitar sesgos al plegar). No reemplaza la dedispersión coherente sobre voltajes complejos en banda base. Dentro de cada canal de ancho $|\Delta\nu_{\text{ch}}|$ persiste un ensanchamiento instrumental irreductible:
 
-$$\Delta t_{\text{chan}} \approx 2\mathcal{D} \cdot \text{DM} \cdot \frac{|\Delta\nu_{\text{ch}}|}{\nu_c^3}$$
+$$\Delta t_{\text{ch}} = 2\,\mathcal{D}\cdot\text{DM}\cdot\frac{|\Delta\nu_{\text{ch}}|}{\nu_c^3}$$
 
-### 3. Plegado por Época (Epoch Folding)
-Para cada muestra temporal en el tiempo $t_i$ tras dedispersión, la fase rotacional del púlsar $\phi_i \in [0, 1)$ se calcula módulo 1 respecto del período topocéntrico $P_0$:
+### 3. Plegado por época y subintegraciones
+La fase rotacional $\phi_i \in [0, 1)$ de cada muestra en tiempo absoluto $t_i$ respecto del período topocéntrico $P$ es:
 
-$$\phi_i = \left(\frac{t_i - t_0}{P_0}\right) \pmod 1$$
+$$\phi_i = \left(\frac{t_i - t_0}{P}\right) \bmod 1$$
 
-El perfil integrado $I_k$ en el bin de fase $k$ ($k = 0, \dots, N_{\text{bins}}-1$) acumula la potencia promedio, aumentando la relación señal/ruido (SNR) con la raíz cuadrada del número de períodos sumados:
-
-$$\text{SNR}_{\text{fold}} \propto \sqrt{N_{\text{pulsos}}} \cdot \text{SNR}_{\text{single}}$$
-
-### 4. Matriz de Subintegraciones y Coherencia de Fase
-La matriz $M(t_{\text{sub}}, \phi)$ divide la observación en subintervalos temporales. Si el período de ensayo coincide exactamente con el período rotacional intrínseco, el pulso aparece como una columna vertical continua y perfectamente coherente. Cualquier desvío $\Delta P$ genera una deriva diagonal característica:
+Al dividir la serie en subintegraciones sucesivas conservando $t_0$, un período correcto produce una columna vertical continua, mientras que un error $\Delta P = P - P_0$ genera una deriva diagonal con pendiente:
 
 $$\frac{d\phi}{dt} = -\frac{\Delta P}{P_0^2}$$
 
 ---
 
-## 🚀 Inicio Rápido (Python CLI & GUI)
+## Aplicación web estática
+
+El sitio desplegado en GitHub Pages (`index.html`, `css/style.css` y `js/*.js`, escritos a mano sin frameworks ni CDN externos) ofrece:
+
+- **Banco de dedispersión y plegado**: seis observaciones sintéticas calibradas de púlsares canónicos y lectura directa en navegador de archivos locales SIGPROC `.fil` (8, 16 o 32 bits, sin subir datos a ningún servidor).
+- **Cuatro vistas diagnósticas**: perfil promedio plegado en 2 ciclos con línea de base y $W_{50}$, matriz de subintegraciones tiempo vs. fase (2 ciclos), espectro dinámico en modo crudo (con trayectoria $\nu^{-2}$) o dedispersado al DM actual, y curva local de ensayo de DM.
+- **Ajuste interactivo**: controles deslizantes y entradas numéricas exactas para DM, período y número de *bins*, exportación de sesión a JSON e impresión de hoja diagnóstica.
+- **Catálogo de referencia**: tabla con parámetros nominales de referencia (ATNF Pulsar Catalogue, Manchester et al. 2005) y carga directa al banco de plegado.
+
+---
+
+## Paquete Python, CLI e interfaz de escritorio
 
 ### Instalación local
+
 ```bash
 git clone https://github.com/lorenhey/pulsar-lite.git
 cd pulsar-lite
 python -m venv .venv
 source .venv/bin/activate  # En Windows: .venv\Scripts\activate
 pip install -e .
+
+# Opcional: interfaz de escritorio (PySide6 + PyQtGraph)
+pip install -e ".[gui]"
 ```
 
-### Ejecución de Pruebas Unitarias
+### Pruebas unitarias
+
 ```bash
 python -m pytest
 ```
 
-### Comandos de Consola
+### Comandos de la CLI (`src/pulsar_lite/cli.py`)
+
 ```bash
-# Ejecutar demostración interactiva
+# Demostración sintética de punta a punta
 pulsar-lite demo
 
-# Plegar datos SIGPROC filterbank (.fil)
-pulsar-lite fold observation.fil --dm 26.8 --period 0.714
+# Inspeccionar metadatos de un archivo SIGPROC (.fil)
+pulsar-lite inspect observacion.fil
 
-# Abrir interfaz gráfica de escritorio
+# Dedispersar incoherentemente a un DM dado
+pulsar-lite dedisperse observacion.fil 26.764
+
+# Dedispersar y plegar a un período dado (en segundos)
+pulsar-lite fold observacion.fil 26.764 0.71452 --bins 64
+
+# Generar informe en Markdown y sesión JSON
+pulsar-lite report observacion.fil 26.764 0.71452
+
+# Abrir la aplicación de escritorio (requiere extra [gui])
 pulsar-lite gui
 ```
 
 ---
 
-## 💻 Simulador Web y Emulador CLI
+## Púlsares de referencia incluidos
 
-La versión web incluye un emulador CLI completo que podés operar directamente desde el navegador en la pestaña **Terminal CLI**:
-
-```text
-pulsar-lite:~$ catalog
-[1] PSR B0329+54  (P = 0.714520 s, DM = 26.76 pc/cm^3)
-[2] Vela B0833-45 (P = 0.089328 s, DM = 67.97 pc/cm^3)
-[3] Crab B0531+21 (P = 0.033392 s, DM = 56.77 pc/cm^3)
-[4] B1937+21      (P = 0.001558 s, DM = 71.02 pc/cm^3)
-
-pulsar-lite:~$ synth --pulsar vela --snr 8.0
-pulsar-lite:~$ dedisperse --dm 67.97
-pulsar-lite:~$ fold --period 0.089328 --nbins 64
-pulsar-lite:~$ dmsearch --min 60 --max 75 --steps 40
-```
+| Púlsar | Período $P_0$ | DM ($\text{pc}\,\text{cm}^{-3}$) | Frecuencia $\nu_0$ | Banda sintética | Notas |
+| :--- | ---: | ---: | ---: | :--- | :--- |
+| **PSR B0329+54** | 714.520 ms | 26.764 | 1.40 Hz | 432–369 MHz (P) | Púlsar brillante del hemisferio norte, referencia clásica de verificación. |
+| **PSR B0833-45 (Vela)** | 89.328 ms | 67.970 | 11.19 Hz | 1480–1228 MHz (L) | Joven en el remanente de Vela, conocido por sus glitches rotacionales. |
+| **PSR B0531+21 (Crab)** | 33.392 ms | 56.770 | 29.95 Hz | 1500–1248 MHz (L) | Asociado a SN 1054; pulso principal e interpulso separado ~0.405 ciclos. |
+| **PSR B1937+21** | 1.558 ms | 71.020 | 641.85 Hz | 2200–2074 MHz (S) | Primer púlsar de milisegundo descubierto (Backer et al., 1982). |
+| **PSR J0437-4715** | 5.757 ms | 2.645 | 173.70 Hz | 750–624 MHz (UHF) | Púlsar de milisegundo cercano de muy baja dispersión. |
+| **PSR B0950+08** | 253.065 ms | 2.970 | 3.95 Hz | 180–148.5 MHz (VHF) | Baja dispersión en la burbuja local; detectable en bandas métricas. |
 
 ---
 
-## 📊 Púlsares Canónicos Incluidos
+## Relación con otras herramientas
 
-| Nombre | Período $P_0$ | DM ($\text{pc}\cdot\text{cm}^{-3}$) | Frecuencia de Giro | Notas Históricas / Físicas |
-| :--- | :--- | :--- | :--- | :--- |
-| **PSR B0329+54** | $714.52\text{ ms}$ | $26.76$ | $1.40\text{ Hz}$ | El púlsar más brillante del hemisferio norte, estándar para calibración. |
-| **Vela (B0833-45)** | $89.33\text{ ms}$ | $67.97$ | $11.19\text{ Hz}$ | Joven y altamente energético en el remanente de supernova de Vela. |
-| **Crab (B0531+21)** | $33.39\text{ ms}$ | $56.77$ | $29.95\text{ Hz}$ | Asociado a la supernova SN 1054 observada por astrónomos chinos y árabes. |
-| **PSR B1937+21** | $1.558\text{ ms}$ | $71.02$ | $641.93\text{ Hz}$ | El primer púlsar de milisegundo descubierto (Backer et al., 1982). |
-| **PSR J0437-4715** | $5.757\text{ ms}$ | $2.64$ | $173.69\text{ Hz}$ | Púlsar de milisegundo ultra-estable muy cercano a la Tierra. |
-| **PSR B0950+08** | $253.07\text{ ms}$ | $2.97$ | $3.95\text{ Hz}$ | Baja dispersión interestelar, detectable con antenas de radioaficionados. |
+- **pulsar-lite**: inspección rápida, docencia, verificación visual de púlsares conocidos y ajuste local de DM y período.
+- **PRESTO**: búsquedas ciegas a escala de survey (FFT masivas, aceleración/jerk, grandes bancos de DM y filtrado avanzado de RFI).
+- **DSPSR / PSRCHIVE**: dedispersión coherente sobre voltajes complejos, polarimetría completa y archivado masivo.
+- **PINT / TEMPO2**: cronometría relativista de alta precisión (TOAs y modelos de *timing*).
 
 ---
 
-## 🛠️ Relación con el Ecosistema Astrofísico
+## Licencia y dominio público
 
-- **PRESTO**: Diseñado para búsquedas a escala de grandes surveys (aceleración/jerk searches, armónicos en FFT masivas y RFI masking).
-- **pulsar-lite**: Diseñado para verificación visual inmediata, comprensión intuitiva del retardo dispersivo $\nu^{-2}$, docencia y refinamiento interactivo de candidatos.
-- **DSPSR / PSRCHIVE**: Motores de producción para dedispersión coherente y polarimetría completa de cuatro parámetros de Stokes.
-- **PINT / TEMPO2**: Soluciones de alta precisión para modelos de *timing* relativista.
+Toda la obra original de este repositorio —código fuente Python (`src/`), suite de pruebas (`tests/`), aplicación web estática (`index.html`, `css/`, `js/`), documentación (`README.md`) y configuración de despliegue— se dedica al dominio público mediante **[CC0 1.0 Universal (Public Domain Dedication)](https://creativecommons.org/publicdomain/zero/1.0/)**. El texto legal íntegro figura en [LICENSE](LICENSE).
 
----
-
-## 📄 Licencia
-
-Este proyecto está distribuido bajo los términos de la [Licencia MIT](LICENSE).
+- **Activos de terceros embebidos o por CDN**: ninguno (la aplicación web no carga frameworks, tipografías ni bibliotecas externas).
+- **Dependencias externas del paquete Python**: las bibliotecas declaradas en `pyproject.toml` (`astropy`, `numpy`, `scipy`, `pydantic`, `rich`, `typer` y opcionales `pyside6`, `pyqtgraph`, `matplotlib`, `h5py`, `pytest`, `pytest-cov`) se instalan de forma independiente y conservan sus licencias originales.
+- **Parámetros astronómicos de referencia**: valores redondeados de dominio público científico basados en el ATNF Pulsar Catalogue (Manchester et al., 2005).

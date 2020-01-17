@@ -1,80 +1,134 @@
 /**
- * pulsar-lite - Pulsar Catalog & Observational Benchmarks
+ * pulsar-lite — Reference catalog of canonical radio pulsars.
+ * Spin periods, dispersion measures, and distances follow standard rounded
+ * values from the ATNF Pulsar Catalogue (Manchester et al. 2005).
+ * Observing bands and sample intervals are chosen so that the cold-plasma
+ * dispersion sweep is resolved without excessive intrachannel smearing.
  */
 
 const PulsarCatalog = (() => {
   const PULSARS = [
     {
       id: 'b0329',
-      name: 'PSR B0329+54 (J0332+5434)',
+      name: 'PSR B0329+54',
+      jName: 'J0332+5434',
       periodS: 0.714520,
       dm: 26.764,
-      fch1Mhz: 1450.0,
+      distanceKpc: 1.06,
+      fch1Mhz: 432.0,
       foffMhz: -1.0,
       nChans: 64,
-      widthPhase: 0.045,
-      type: 'Púlsar Clásico Aislado',
-      description: 'El púlsar más brillante y estable del hemisferio norte, estándar dorado para verificación instrumental.'
+      tsampS: 0.002,
+      nPeriods: 10,
+      widthPhase: 0.020,
+      snrPerSample: 0.58,
+      interpulse: null,
+      type: 'Normal aislado',
+      bandLabel: '432–369 MHz (P)',
+      notes: 'Púlsar muy brillante del hemisferio norte (1968), referencia clásica para verificación instrumental.'
     },
     {
       id: 'vela',
-      name: 'PSR B0833-45 (Púlsar de Vela)',
+      name: 'PSR B0833-45',
+      jName: 'J0835-4510 · Vela',
       periodS: 0.089328,
       dm: 67.970,
-      fch1Mhz: 1420.0,
-      foffMhz: -1.0,
+      distanceKpc: 0.29,
+      fch1Mhz: 1480.0,
+      foffMhz: -4.0,
       nChans: 64,
-      widthPhase: 0.055,
-      type: 'Joven en Remanente de Supernova',
-      description: 'Asociado al remanente de Vela a 287 pc, de rotación rápida y caracterizado por glitches abruptos de período.'
+      tsampS: 0.0004,
+      nPeriods: 16,
+      widthPhase: 0.024,
+      snrPerSample: 0.52,
+      interpulse: null,
+      type: 'Joven (SNR Vela)',
+      bandLabel: '1480–1228 MHz (L)',
+      notes: 'Púlsar joven en el remanente de supernova de Vela, conocido por sus glitches rotacionales.'
     },
     {
       id: 'crab',
-      name: 'PSR B0531+21 (Púlsar del Cangrejo)',
+      name: 'PSR B0531+21',
+      jName: 'J0534+2200 · Crab',
       periodS: 0.033392,
       dm: 56.770,
-      fch1Mhz: 1400.0,
-      foffMhz: -1.0,
+      distanceKpc: 2.00,
+      fch1Mhz: 1500.0,
+      foffMhz: -4.0,
       nChans: 64,
-      widthPhase: 0.040,
-      type: 'Plerión / SN 1054',
-      description: 'Estrella de neutrones central de la Nebulosa del Cangrejo con pulso principal y notable interpulso a 180°.'
+      tsampS: 0.0002,
+      nPeriods: 20,
+      widthPhase: 0.020,
+      snrPerSample: 0.50,
+      interpulse: {
+        offsetPhase: 0.405,
+        relAmp: 0.38,
+        widthPhase: 0.024
+      },
+      type: 'Joven (SN 1054)',
+      bandLabel: '1500–1248 MHz (L)',
+      notes: 'Motor central de la Nebulosa del Cangrejo; presenta pulso principal e interpulso separado ~0.405 ciclos.'
     },
     {
       id: 'b1937',
-      name: 'PSR B1937+21 (Primer Milisegundo)',
+      name: 'PSR B1937+21',
+      jName: 'J1939+2134',
       periodS: 0.001558,
       dm: 71.020,
-      fch1Mhz: 1400.0,
-      foffMhz: -0.5,
+      distanceKpc: 3.60,
+      fch1Mhz: 2200.0,
+      foffMhz: -2.0,
       nChans: 64,
-      widthPhase: 0.035,
-      type: 'Púlsar de Milisegundo (MSP)',
-      description: 'Descubierto en 1982 girando a 642 revoluciones por segundo, demostró la existencia de púlsares reciclados.'
+      tsampS: 0.000016,
+      nPeriods: 36,
+      widthPhase: 0.026,
+      snrPerSample: 0.46,
+      interpulse: {
+        offsetPhase: 0.520,
+        relAmp: 0.48,
+        widthPhase: 0.026
+      },
+      type: 'Milisegundo aislado',
+      bandLabel: '2200–2074 MHz (S)',
+      notes: 'Primer púlsar de milisegundo descubierto (Backer et al. 1982); muestra pulso principal e interpulso.'
     },
     {
       id: 'j0437',
       name: 'PSR J0437-4715',
+      jName: 'J0437-4715',
       periodS: 0.005757,
       dm: 2.645,
-      fch1Mhz: 1400.0,
-      foffMhz: -1.0,
+      distanceKpc: 0.16,
+      fch1Mhz: 750.0,
+      foffMhz: -2.0,
       nChans: 64,
-      widthPhase: 0.050,
-      type: 'MSP Binario de Baja Dispersión',
-      description: 'El púlsar de milisegundo más cercano y brillante del cielo austral, clave para detección de ondas gravitacionales de fondo.'
+      tsampS: 0.00005,
+      nPeriods: 28,
+      widthPhase: 0.025,
+      snrPerSample: 0.48,
+      interpulse: null,
+      type: 'Milisegundo binario',
+      bandLabel: '750–624 MHz (UHF)',
+      notes: 'Púlsar de milisegundo más cercano y brillante del cielo austral, de muy baja dispersión.'
     },
     {
       id: 'b0950',
       name: 'PSR B0950+08',
+      jName: 'J0953+0755',
       periodS: 0.253065,
       dm: 2.970,
-      fch1Mhz: 1400.0,
-      foffMhz: -1.0,
+      distanceKpc: 0.28,
+      fch1Mhz: 180.0,
+      foffMhz: -0.5,
       nChans: 64,
-      widthPhase: 0.060,
-      type: 'Púlsar Cercano en Burbuja Local',
-      description: 'Muy baja medida de dispersión interestelar, detectable incluso en radiofrecuencias métricas y VHF.'
+      tsampS: 0.001,
+      nPeriods: 12,
+      widthPhase: 0.024,
+      snrPerSample: 0.54,
+      interpulse: null,
+      type: 'Normal cercano',
+      bandLabel: '180–148.5 MHz (VHF)',
+      notes: 'Baja medida de dispersión en la burbuja local; detectable en bandas métricas y VHF.'
     }
   ];
 

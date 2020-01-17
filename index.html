@@ -3,547 +3,353 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>pulsar-lite — Laboratorio de Dedispersión y Plegado de Púlsares</title>
-  <meta name="description" content="Banco interactivo de radioastronomía de púlsares: dispersión de plasma interestelar (DM), algoritmo de dedispersión incoherente y plegado temporal de época (epoch folding).">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- KaTeX for Scientific Math Formulas -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-  
-  <!-- Custom CSS -->
+  <title>pulsar-lite — Dedispersión incoherente y plegado por época</title>
+  <meta name="description" content="Laboratorio ligero de radioastronomía para inspeccionar espectros dinámicos, dedispersar incoherentemente y plegar perfiles de púlsares.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b2e3c'/%3E%3Cpath d='M2 23 L10 23 L13 19 L16 6 L19 19 L22 23 L30 23' fill='none' stroke='%23f4f2eb' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            space: '#030712',
-            card: '#0f172a',
-            borderSubtle: '#1e293b',
-          }
-        }
-      }
-    }
-  </script>
 </head>
-<body class="bg-space text-slate-200 antialiased selection:bg-cyan-500 selection:text-white">
+<body>
 
-  <!-- Header & Navigation -->
-  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-bold text-xl">
-          <i class="fa-solid fa-compact-disc"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              pulsar-lite
-              <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800 font-mono">v2.0.0</span>
-            </h1>
-          </div>
-          <p class="text-xs text-slate-400">Banco de Trabajo de Dedispersión & Plegado de Púlsares</p>
-        </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <h1>pulsar-lite</h1><span class="brand-version">v2.0.0</span>
+        <p class="brand-subtitle">Inspección de espectros dinámicos, dedispersión incoherente y plegado por época para púlsares de radio.</p>
       </div>
-
-      <!-- Quick Links -->
-      <div class="flex items-center gap-3">
-        <a href="https://github.com/lorenhey/pulsar-lite" target="_blank" rel="noopener noreferrer" 
-           class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
-          <i class="fa-brands fa-github text-sm"></i>
-          <span>GitHub</span>
-        </a>
-        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-700 text-cyan-300 transition">
-          <i class="fa-solid fa-file-pdf"></i>
-          <span>Informe</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex border-t border-slate-800/60 text-xs font-medium">
-      <button class="nav-tab-btn active-tab py-2.5 px-4 flex items-center gap-2 transition" data-tab="visualizer">
-        <i class="fa-solid fa-wave-square"></i>
-        <span>Espectro & Plegado Interactivo</span>
-      </button>
-      <button class="nav-tab-btn inactive-tab py-2.5 px-4 flex items-center gap-2 transition" data-tab="catalog">
-        <i class="fa-solid fa-circle-nodes"></i>
-        <span>Catálogo de Púlsares</span>
-      </button>
-      <button class="nav-tab-btn inactive-tab py-2.5 px-4 flex items-center gap-2 transition" data-tab="cli">
-        <i class="fa-solid fa-terminal"></i>
-        <span>Consola CLI (pulsar-lite)</span>
-      </button>
-      <button class="nav-tab-btn inactive-tab py-2.5 px-4 flex items-center gap-2 transition" data-tab="treatise">
-        <i class="fa-solid fa-book-journal-whills"></i>
-        <span>Tratado de Física de Púlsares</span>
-      </button>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="#banco">Banco de plegado</a>
+        <a href="#catalogo">Catálogo de referencia</a>
+        <a href="#fisica">Referencia física</a>
+        <a href="#cli">Python y CLI</a>
+        <a href="https://github.com/lorenhey/pulsar-lite" target="_blank" rel="noopener noreferrer">Repositorio</a>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="page-wrap">
 
-    <!-- ========================================== -->
-    <!-- TAB 1: ESPECTRO & PLEGADO INTERACTIVO -->
-    <!-- ========================================== -->
-    <section id="tab-visualizer" class="tab-content space-y-6">
-      
-      <!-- Controls Topbar -->
-      <div class="bg-card border border-slate-800 rounded-xl p-4 shadow-sm space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-          
-          <!-- Pulsar Selection -->
-          <div class="space-y-1">
-            <label for="pulsar-select" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Púlsar Objetivo
-            </label>
-            <select id="pulsar-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
-              <!-- Populated by JS -->
-            </select>
-          </div>
+    <!-- ======================================================
+         SECCIÓN 1: BANCO DE DEDISPERSIÓN Y PLEGADO
+         ====================================================== -->
+    <section id="banco" aria-label="Banco de dedispersión y plegado">
+      <div class="workbench-layout">
 
-          <!-- Bins Selection -->
-          <div class="space-y-1">
-            <label for="bins-select" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Canales de Fase (Phase Bins)
-            </label>
-            <select id="bins-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
-              <option value="32">32 Bins (Alta Relación S/N)</option>
-              <option value="64" selected>64 Bins (Estándar)</option>
-              <option value="128">128 Bins (Alta Resolución)</option>
-              <option value="256">256 Bins (Púlsares Rápidos)</option>
-            </select>
-          </div>
+        <!-- Columna izquierda: controles y tabla diagnóstica -->
+        <aside class="control-rail">
+          <fieldset>
+            <legend>1. Observación</legend>
 
-          <!-- Quick Actions -->
-          <div class="flex items-end gap-2 md:col-span-2">
-            <button id="btn-dm-search" class="flex-1 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-slate-950 font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-magnifying-glass-chart"></i>
-              <span>Barrido de Ensayo DM</span>
-            </button>
-            <button id="btn-reset-params" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg text-xs font-medium text-slate-300 transition flex items-center gap-1.5">
-              <i class="fa-solid fa-rotate-left"></i>
-              <span>Valores Nominales</span>
-            </button>
-          </div>
-
-        </div>
-
-        <!-- Metric KPI Cards Banner -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3 border-t border-slate-800 text-xs">
-          <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
-            <span class="text-slate-400 block text-[11px]">SNR del Pulso Plegado:</span>
-            <span id="metric-snr" class="font-bold text-cyan-400 font-mono text-base">0.0 σ</span>
-          </div>
-          <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
-            <span class="text-slate-400 block text-[11px]">Ancho a Mitad de Altura (W50):</span>
-            <span id="metric-w50" class="font-bold text-amber-400 font-mono text-xs">0.0 ms</span>
-          </div>
-          <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
-            <span class="text-slate-400 block text-[11px]">Significancia Chi-Cuadrado (χ²):</span>
-            <span id="metric-chi2" class="font-bold text-emerald-400 font-mono text-xs">0.0</span>
-          </div>
-          <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
-            <span class="text-slate-400 block text-[11px]">Retardo Dispersivo Total (Δt):</span>
-            <span id="metric-dispersion-delay" class="font-bold text-slate-200 font-mono text-xs">0.0 ms</span>
-          </div>
-          <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
-            <span class="text-slate-400 block text-[11px]">Smearing Intracanal:</span>
-            <span id="metric-chan-smear" class="font-bold text-slate-300 font-mono text-xs">0.0 ms</span>
-          </div>
-        </div>
-
-        <!-- Sliders for Interactive Trial DM and Period -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-800 text-xs">
-          <!-- DM Slider -->
-          <div class="p-3 bg-slate-900/50 rounded-lg border border-slate-800 space-y-1.5">
-            <div class="flex justify-between items-center">
-              <span class="font-bold text-slate-300">Medida de Dispersión de Ensayo (Trial DM):</span>
-              <span id="label-dm-val" class="font-mono font-bold text-cyan-400">26.764 pc/cm³</span>
+            <div class="field-group">
+              <label for="pulsar-select" class="field-label">Púlsar canónico (datos sintéticos)</label>
+              <select id="pulsar-select"></select>
             </div>
-            <input type="range" id="slider-dm" class="w-full accent-cyan-400 h-2 bg-slate-800 rounded">
-            <div class="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Ajuste Numérico Fino:</span>
-              <input type="number" id="input-dm-num" step="0.01" class="w-24 bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-right font-mono text-cyan-400 text-xs">
+
+            <div class="field-group">
+              <label for="fil-file-input" class="field-label">O abrir archivo SIGPROC (.fil)</label>
+              <input type="file" id="fil-file-input" accept=".fil">
+              <p class="field-hint">Lectura local en el navegador (8, 16 o 32 bits). No se sube ningún archivo a servidores externos.</p>
             </div>
+
+            <p id="source-status" class="status-line">Cargando observación de referencia...</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>2. Parámetros de ensayo</legend>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="slider-dm">DM de ensayo</label>
+                <span id="label-dm-val" class="live-val">26.764 pc cm⁻³</span>
+              </div>
+              <input type="range" id="slider-dm">
+              <div class="inline-num-row">
+                <label for="input-dm-num">Valor exacto (pc cm⁻³)</label>
+                <input type="number" id="input-dm-num" step="0.01" min="0">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="slider-period-offset">Período</label>
+                <span id="label-period-val" class="live-val">714.5200 ms</span>
+              </div>
+              <input type="range" id="slider-period-offset">
+              <div class="inline-num-row">
+                <label for="input-period-num">Valor exacto (ms)</label>
+                <input type="number" id="input-period-num" step="0.001" min="0.05">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="bins-select" class="field-label">Canales de fase (bins)</label>
+              <select id="bins-select">
+                <option value="32">32 bins</option>
+                <option value="64" selected>64 bins</option>
+                <option value="128">128 bins</option>
+                <option value="256">256 bins</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Espectro dinámico</span>
+              <div class="radio-row">
+                <label><input type="radio" name="dyn-mode" value="raw" checked> Crudo (con curva ν⁻²)</label>
+                <label><input type="radio" name="dyn-mode" value="dedispersed"> Dedispersado al DM actual</label>
+              </div>
+            </div>
+
+            <div class="action-grid">
+              <button type="button" id="btn-dm-search" class="btn-primary">Barrido de DM</button>
+              <button type="button" id="btn-reset-params">Nominales</button>
+              <button type="button" id="btn-export-json">Exportar JSON</button>
+              <button type="button" id="btn-print">Imprimir hoja</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>3. Diagnóstico de sesión</legend>
+            <table class="meta-table">
+              <tbody>
+                <tr><th>Fuente</th><td id="meta-source">—</td></tr>
+                <tr><th>Formato</th><td id="meta-format">—</td></tr>
+                <tr><th>Banda</th><td id="meta-band">—</td></tr>
+                <tr><th>Orden freq.</th><td id="meta-freq-order">—</td></tr>
+                <tr><th>Duración</th><td id="meta-duration">—</td></tr>
+                <tr><th>Muestreo</th><td id="meta-tsamp">—</td></tr>
+                <tr><th>Retardo Δt</th><td id="meta-band-delay">—</td></tr>
+                <tr><th>Smearing ch.</th><td id="meta-smear">—</td></tr>
+                <tr class="meta-emphasis"><th>S/N pico</th><td id="meta-snr">—</td></tr>
+                <tr><th>χ² reducido</th><td id="meta-chi2">—</td></tr>
+                <tr><th>Ancho W50</th><td id="meta-w50">—</td></tr>
+                <tr><th>Fase pico</th><td id="meta-peak-phase">—</td></tr>
+                <tr><th>Pico DM</th><td id="meta-dm-best">—</td></tr>
+              </tbody>
+            </table>
+            <p id="diag-note" class="diag-note"></p>
+          </fieldset>
+        </aside>
+
+        <!-- Columna derecha: hoja de diagnóstico con las cuatro figuras -->
+        <div class="sheet-area">
+          <div class="sheet-header">
+            <h2 id="sheet-title">PSR B0329+54</h2>
+            <p id="sheet-subline" class="sheet-subline">Cargando metadatos...</p>
           </div>
 
-          <!-- Period Offset Slider -->
-          <div class="p-3 bg-slate-900/50 rounded-lg border border-slate-800 space-y-1.5">
-            <div class="flex justify-between items-center">
-              <span class="font-bold text-slate-300">Período de Ensayo (Trial Period):</span>
-              <span id="label-period-val" class="font-mono font-bold text-amber-400">714.520 ms</span>
-            </div>
-            <input type="range" id="slider-period-offset" class="w-full accent-amber-400 h-2 bg-slate-800 rounded">
-            <div class="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Período en milisegundos:</span>
-              <input type="number" id="input-period-num" step="0.001" class="w-28 bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-right font-mono text-amber-400 text-xs">
-            </div>
+          <div class="plots-grid">
+            <figure class="figure-panel">
+              <div class="figure-head">
+                <span class="figure-title">Fig. 1 — Perfil promedio plegado</span>
+                <span id="fig-prof-tag" class="figure-tag">64 bins</span>
+              </div>
+              <div id="folded-profile-container"></div>
+              <figcaption class="figure-caption">
+                Dos ciclos completos de fase rotacional [0, 2]. La línea punteada marca la línea de base fuera de pulso y el segmento ocre el ancho a mitad de altura (W50).
+              </figcaption>
+            </figure>
+
+            <figure class="figure-panel">
+              <div class="figure-head">
+                <span class="figure-title">Fig. 2 — Subintegraciones</span>
+                <span id="fig-sub-tag" class="figure-tag">Tiempo vs. fase</span>
+              </div>
+              <div id="subintegrations-container"></div>
+              <figcaption class="figure-caption">
+                Un período correcto mantiene el pulso en una banda vertical; un desvío ΔP inclina la traza con pendiente dϕ/dt = −ΔP / P₀².
+              </figcaption>
+            </figure>
+
+            <figure class="figure-panel">
+              <div class="figure-head">
+                <span class="figure-title">Fig. 3 — Espectro dinámico</span>
+                <span id="fig-dyn-tag" class="figure-tag">Crudo</span>
+              </div>
+              <div id="dynamic-spectrum-container"></div>
+              <figcaption class="figure-caption">
+                Escala invertida (oscuro = mayor potencia). Alterná a «Dedispersado al DM actual» para comprobar cómo desaparece la curvatura dispersiva ν⁻².
+              </figcaption>
+            </figure>
+
+            <figure class="figure-panel">
+              <div class="figure-head">
+                <span class="figure-title">Fig. 4 — Ensayo de DM</span>
+                <span id="fig-dm-tag" class="figure-tag">31 ensayos</span>
+              </div>
+              <div id="dm-curve-container"></div>
+              <figcaption class="figure-caption">
+                Relación señal-ruido del perfil plegado frente a distintos valores de DM local. La recta roja discontinua indica el DM aplicado actualmente.
+              </figcaption>
+            </figure>
           </div>
-        </div>
-
-      </div>
-
-      <!-- Plots Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <!-- Column 1 & 2: Dynamic Spectrum & Folded Profile -->
-        <div class="lg:col-span-2 space-y-6">
-          
-          <!-- Dynamic Spectrum -->
-          <div class="bg-card border border-slate-800 rounded-xl p-4 shadow-xl space-y-2">
-            <div class="flex justify-between items-center text-xs text-slate-400 border-b border-slate-800 pb-2">
-              <span class="font-bold text-white flex items-center gap-1.5">
-                <i class="fa-solid fa-water text-cyan-400"></i>
-                Espectro Dinámico & Barrido Dispersivo Cuadrático
-              </span>
-              <span class="text-[11px] text-slate-400 font-mono">Curva Parabólica t ∝ ν⁻²</span>
-            </div>
-            <div id="dynamic-spectrum-container" class="w-full"></div>
-          </div>
-
-          <!-- Folded Profile -->
-          <div class="bg-card border border-slate-800 rounded-xl p-4 shadow-xl space-y-2">
-            <div class="flex justify-between items-center text-xs text-slate-400 border-b border-slate-800 pb-2">
-              <span class="font-bold text-white flex items-center gap-1.5">
-                <i class="fa-solid fa-chart-line text-emerald-400"></i>
-                Perfil Promedio Plegado (Pulse Profile)
-              </span>
-              <span class="text-[11px] text-slate-400 font-mono">Epoch Folding</span>
-            </div>
-            <div id="folded-profile-container" class="w-full"></div>
-          </div>
-
-        </div>
-
-        <!-- Column 3: Subintegrations & DM Resonance Curve -->
-        <div class="space-y-6">
-          
-          <!-- Subintegrations Matrix -->
-          <div class="bg-card border border-slate-800 rounded-xl p-4 shadow-xl space-y-2">
-            <div class="flex justify-between items-center text-xs text-slate-400 border-b border-slate-800 pb-2">
-              <span class="font-bold text-white flex items-center gap-1.5">
-                <i class="fa-solid fa-bars-staggered text-sky-400"></i>
-                Subintegraciones (Coherencia)
-              </span>
-              <span class="text-[11px] text-slate-400 font-mono">Phase vs. Time</span>
-            </div>
-            <div id="subintegrations-container" class="w-full"></div>
-            <p class="text-[10px] text-slate-400 leading-tight">
-              Una línea vertical continua indica que el pulso permanece en fase a lo largo de toda la observación.
-            </p>
-          </div>
-
-          <!-- DM Resonance Curve -->
-          <div class="bg-card border border-slate-800 rounded-xl p-4 shadow-xl space-y-2">
-            <div class="flex justify-between items-center text-xs text-slate-400 border-b border-slate-800 pb-2">
-              <span class="font-bold text-white flex items-center gap-1.5">
-                <i class="fa-solid fa-mountain text-amber-400"></i>
-                Curva de Resonancia de DM
-              </span>
-              <span class="text-[11px] text-slate-400 font-mono">SNR vs. Trial DM</span>
-            </div>
-            <div id="dm-curve-container" class="w-full"></div>
-          </div>
-
         </div>
 
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: CATÁLOGO DE PÚLSARES -->
-    <!-- ========================================== -->
-    <section id="tab-catalog" class="tab-content hidden space-y-6">
-      <div class="bg-card border border-slate-800 rounded-xl p-6 space-y-6">
+    <!-- ======================================================
+         SECCIÓN 2: CATÁLOGO DE PÚLSARES DE REFERENCIA
+         ====================================================== -->
+    <section id="catalogo" class="section-block">
+      <h2>Catálogo de púlsares de referencia</h2>
+      <p class="section-intro">
+        Seis púlsares conocidos de referencia para pruebas de dedispersión incoherente y plegado. Cada fila indica el período rotacional nominal, la medida de dispersión y la banda de observación empleada en la simulación local.
+      </p>
+
+      <div class="table-scroll">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th>Púlsar</th>
+              <th>Clase</th>
+              <th class="num">P₀ (ms)</th>
+              <th class="num">ν₀ (Hz)</th>
+              <th class="num">DM (pc cm⁻³)</th>
+              <th class="num">Dist. (kpc)</th>
+              <th>Banda sintética</th>
+              <th>Notas</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-tbody"></tbody>
+        </table>
+      </div>
+      <p class="table-footnote">
+        Parámetros nominales redondeados a partir del catálogo público ATNF Pulsar Catalogue (Manchester et al., 2005, AJ 129, 1993).
+      </p>
+    </section>
+
+    <!-- ======================================================
+         SECCIÓN 3: REFERENCIA FÍSICA Y CONVENCIONES
+         ====================================================== -->
+    <section id="fisica" class="section-block">
+      <h2>Referencia física y convenciones implementadas</h2>
+      <div class="prose-column">
+        <h3>1. Retardo dispersivo en plasma frío interestelar</h3>
+        <p>
+          Una onda de radio de frecuencia ν que atraviesa el plasma frío del medio interestelar viaja con velocidad de grupo v<sub>g</sub> &lt; c. La integral de la densidad electrónica libre a lo largo de la línea de visión define la medida de dispersión DM = ∫ n<sub>e</sub> dl (en pc cm⁻³). El retardo temporal de la frecuencia ν respecto de una referencia ν<sub>ref</sub> es:
+        </p>
+        <div class="eq-block">
+          <span>
+            Δt(ν) = D · DM · ( <span class="frac"><span>1</span><span>ν²</span></span> − <span class="frac"><span>1</span><span>ν<sub>ref</sub>²</span></span> )
+          </span>
+          <span class="eq-num">(1)</span>
+        </div>
+        <p>
+          Tanto el núcleo Python (<code>src/pulsar_lite/core/physics.py</code>) como esta interfaz web adoptan explícitamente la convención estándar de cronometría de púlsares (Lorimer &amp; Kramer; TEMPO / TEMPO2 / PRESTO):
+        </p>
+        <div class="eq-block">
+          <span>
+            D = <span class="frac"><span>1</span><span>2.41 × 10⁻⁴</span></span> ≈ 4148.808 MHz² pc⁻¹ cm³ s
+          </span>
+          <span class="eq-num">(2)</span>
+        </div>
+
+        <h3>2. Dedispersión incoherente y smearing intracanal</h3>
+        <p>
+          Para datos detectados y canalizados (<em>search mode</em> en SIGPROC o PSRFITS), <code>pulsar-lite</code> aplica exclusivamente <strong>dedispersión incoherente</strong>: desplaza cada canal de frecuencia en un número entero de muestras y promedia los canales válidos (ignorando bordes sin cobertura mediante <code>NaN</code>). Esto no equivale a dedispersión coherente sobre voltajes complejos en banda base. Dentro de cada canal de ancho |Δν<sub>ch</sub>| permanece un ensanchamiento instrumental irreductible:
+        </p>
+        <div class="eq-block">
+          <span>
+            Δt<sub>ch</sub> = 2 D · DM · <span class="frac"><span>|Δν<sub>ch</sub>|</span><span>ν³</span></span>
+          </span>
+          <span class="eq-num">(3)</span>
+        </div>
+
+        <h3>3. Plegado por época y deriva en subintegraciones</h3>
+        <p>
+          Dada la serie temporal dedispersada y un período topocéntrico P, cada muestra en tiempo absoluto t se asigna a la fase ϕ(t) = ((t − t₀) / P) mod 1. Al dividir la observación en subintegraciones sucesivas conservando el origen temporal t₀, un error de período ΔP = P − P₀ introduce una deriva lineal de fase observable como una banda diagonal en la Fig. 2:
+        </p>
+        <div class="eq-block">
+          <span>
+            <span class="frac"><span>dϕ</span><span>dt</span></span> = − <span class="frac"><span>ΔP</span><span>P₀²</span></span>
+          </span>
+          <span class="eq-num">(4)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         SECCIÓN 4: PAQUETE PYTHON, CLI Y ALCANCE
+         ====================================================== -->
+    <section id="cli" class="section-block">
+      <h2>Paquete Python, CLI y aplicación de escritorio</h2>
+      <p class="section-intro">
+        El repositorio incluye la biblioteca <code>pulsar_lite</code>, una CLI con <code>typer</code> para operar sobre archivos SIGPROC <code>.fil</code> y PSRFITS (modo búsqueda) y una interfaz de escritorio en PySide6 / PyQtGraph.
+      </p>
+
+      <div class="cli-grid">
         <div>
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-circle-nodes text-cyan-400"></i>
-            <span>Catálogo Astrofísico de Púlsares Canónicos</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-1">
-            Estrellas de neutrones de referencia para calibración en radioastronomía, púlsares jóvenes y púlsares de milisegundo (MSPs).
-          </p>
+          <pre class="code-block"># Instalación local (núcleo CLI + API Python)
+git clone https://github.com/lorenhey/pulsar-lite.git
+cd pulsar-lite
+pip install -e .
+
+# Opcional: interfaz de escritorio PySide6 / PyQtGraph
+pip install -e ".[gui]"
+
+# Comandos reales de la CLI
+pulsar-lite demo
+pulsar-lite inspect observacion.fil
+pulsar-lite dedisperse observacion.fil 26.764
+pulsar-lite fold observacion.fil 26.764 0.71452 --bins 64
+pulsar-lite report observacion.fil 26.764 0.71452
+pulsar-lite gui</pre>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          
-          <div class="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <span class="font-bold text-cyan-400 text-sm">PSR B0329+54</span>
-              <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">Clásico Aislado</span>
-            </div>
-            <div class="font-mono text-[11px] text-slate-300 space-y-1">
-              <div><span class="text-slate-500">Período:</span> 714.520 ms (1.40 Hz)</div>
-              <div><span class="text-slate-500">DM:</span> 26.764 pc/cm³</div>
-              <div><span class="text-slate-500">Distancia:</span> 1.06 kpc</div>
-            </div>
-            <p class="text-[11px] text-slate-400">El púlsar más brillante del cielo norteño, descubierto en 1968 inmediatamente después de los hallazgos de Jocelyn Bell.</p>
-          </div>
-
-          <div class="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <span class="font-bold text-amber-400 text-sm">PSR B0833-45 (Vela)</span>
-              <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">Joven / Glitches</span>
-            </div>
-            <div class="font-mono text-[11px] text-slate-300 space-y-1">
-              <div><span class="text-slate-500">Período:</span> 89.328 ms (11.19 Hz)</div>
-              <div><span class="text-slate-500">DM:</span> 67.970 pc/cm³</div>
-              <div><span class="text-slate-500">Distancia:</span> 0.29 kpc</div>
-            </div>
-            <p class="text-[11px] text-slate-400">Púlsar joven de rotación rápida en el remanente de Vela, fuente intensa de rayos gamma con frecuentes glitches rotacionales.</p>
-          </div>
-
-          <div class="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <span class="font-bold text-rose-400 text-sm">PSR B0531+21 (Crab)</span>
-              <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">SN 1054</span>
-            </div>
-            <div class="font-mono text-[11px] text-slate-300 space-y-1">
-              <div><span class="text-slate-500">Período:</span> 33.392 ms (29.95 Hz)</div>
-              <div><span class="text-slate-500">DM:</span> 56.770 pc/cm³</div>
-              <div><span class="text-slate-500">Distancia:</span> 2.00 kpc</div>
-            </div>
-            <p class="text-[11px] text-slate-400">El motor central de la Nebulosa del Cangrejo. Presenta un pulso principal y un interpulso a 180°, emitiendo hasta en rayos gamma TeV.</p>
-          </div>
-
-          <div class="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <span class="font-bold text-emerald-400 text-sm">PSR B1937+21</span>
-              <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">Primer Milisegundo</span>
-            </div>
-            <div class="font-mono text-[11px] text-slate-300 space-y-1">
-              <div><span class="text-slate-500">Período:</span> 1.558 ms (641.9 Hz)</div>
-              <div><span class="text-slate-500">DM:</span> 71.020 pc/cm³</div>
-              <div><span class="text-slate-500">Distancia:</span> 3.60 kpc</div>
-            </div>
-            <p class="text-[11px] text-slate-400">Primer púlsar de milisegundo descubierto en la historia (1982), girando a 38.500 rpm con un campo magnético atenuado por acreción.</p>
-          </div>
-
-          <div class="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <span class="font-bold text-sky-400 text-sm">PSR J0437-4715</span>
-              <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">MSP Binario</span>
-            </div>
-            <div class="font-mono text-[11px] text-slate-300 space-y-1">
-              <div><span class="text-slate-500">Período:</span> 5.757 ms (173.7 Hz)</div>
-              <div><span class="text-slate-500">DM:</span> 2.645 pc/cm³</div>
-              <div><span class="text-slate-500">Distancia:</span> 0.16 kpc</div>
-            </div>
-            <p class="text-[11px] text-slate-400">El MSP más cercano a la Tierra, con mínima dispersión interestelar, clave para arreglos de sincronización de ondas gravitacionales (PTA).</p>
-          </div>
-
-          <div class="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <span class="font-bold text-purple-400 text-sm">PSR B0950+08</span>
-              <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">Baja Dispersión</span>
-            </div>
-            <div class="font-mono text-[11px] text-slate-300 space-y-1">
-              <div><span class="text-slate-500">Período:</span> 253.065 ms (3.95 Hz)</div>
-              <div><span class="text-slate-500">DM:</span> 2.970 pc/cm³</div>
-              <div><span class="text-slate-500">Distancia:</span> 0.28 kpc</div>
-            </div>
-            <p class="text-[11px] text-slate-400">Púlsar aislado en la burbuja local con un perfil amplio de emisión, fácilmente detectable en longitudes de onda métricas.</p>
-          </div>
-
+        <div>
+          <table class="scope-table">
+            <thead>
+              <tr>
+                <th>Herramienta</th>
+                <th>Propósito principal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>pulsar-lite</strong></td>
+                <td>Inspección rápida, docencia, verificación visual de púlsares conocidos y ajuste local de DM y período.</td>
+              </tr>
+              <tr>
+                <td><strong>PRESTO</strong></td>
+                <td>Búsquedas ciegas a escala de survey, FFT masivas, búsquedas de aceleración/jerk y bancos extensos de DM.</td>
+              </tr>
+              <tr>
+                <td><strong>DSPSR / PSRCHIVE</strong></td>
+                <td>Dedispersión coherente sobre voltajes crudos en banda base, polarimetría completa y archivado masivo.</td>
+              </tr>
+              <tr>
+                <td><strong>PINT / TEMPO2</strong></td>
+                <td>Cronometría relativista de alta precisión (TOAs, efemérides baricéntricas y modelos binarios).</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 3: CONSOLA CLI (PULSAR-LITE) -->
-    <!-- ========================================== -->
-    <section id="tab-cli" class="tab-content hidden space-y-6">
-      <div class="bg-card border border-slate-800 rounded-xl p-6 space-y-4">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-          <div>
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-terminal text-emerald-400"></i>
-              <span>Consola CLI de Radioastronomía de Púlsares</span>
-            </h2>
-            <p class="text-xs text-slate-400">Emulador de comandos terminales del paquete Python <code class="text-cyan-400">pulsar-lite</code>.</p>
-          </div>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono">CLI Ready</span>
-        </div>
-
-        <!-- Terminal Output -->
-        <div id="cli-terminal-output" class="bg-slate-950 border border-slate-800 rounded-lg p-4 font-mono text-xs text-slate-300 h-96 overflow-y-auto space-y-1.5 shadow-inner leading-relaxed">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Terminal Input -->
-        <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2">
-          <span class="text-emerald-400 font-mono font-bold">$</span>
-          <input type="text" id="cli-terminal-input" placeholder="Escribí un comando (ej: pulsar-lite fold, demo, help)..." 
-                 class="flex-1 bg-transparent text-xs font-mono text-slate-100 focus:outline-none placeholder-slate-500">
-        </div>
-
-        <!-- Cheatsheet -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] text-slate-400 pt-2">
-          <div class="bg-slate-900/60 p-2.5 rounded border border-slate-800">
-            <span class="text-cyan-300 font-mono font-semibold">pulsar-lite fold</span>
-            <p class="text-[10px] mt-0.5">Dedispersa y pliega la serie temporal.</p>
-          </div>
-          <div class="bg-slate-900/60 p-2.5 rounded border border-slate-800">
-            <span class="text-cyan-300 font-mono font-semibold">pulsar-lite dmsearch</span>
-            <p class="text-[10px] mt-0.5">Calcula la curva de resonancia en DM.</p>
-          </div>
-          <div class="bg-slate-900/60 p-2.5 rounded border border-slate-800">
-            <span class="text-cyan-300 font-mono font-semibold">demo</span>
-            <p class="text-[10px] mt-0.5">Ejecuta la secuencia guiada de análisis.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 4: TRATADO TEÓRICO DE PÚLSARES -->
-    <!-- ========================================== -->
-    <section id="tab-treatise" class="tab-content hidden space-y-6">
-      <article class="bg-card border border-slate-800 rounded-xl p-8 space-y-8 text-slate-300 leading-relaxed text-sm">
-        
-        <header class="border-b border-slate-800 pb-6">
-          <div class="flex items-center gap-2 text-xs font-mono text-cyan-400 mb-2">
-            <span>RADIOASTRONOMÍA & ASTROFÍSICA DE ALTA ENERGÍA</span>
-            <span>•</span>
-            <span>TRATADO FUNDAMENTAL</span>
-          </div>
-          <h2 class="text-2xl font-bold text-white">
-            Tratado de Dispersión en Plasma Interestelar, Dedispersión Incoherente y Plegado Temporal
-          </h2>
-          <p class="text-xs text-slate-400 mt-2">
-            Autor: <span class="text-slate-200 font-medium">Lorenzo Heyden</span> | Banco de herramientas pulsar-lite v2.0.0
-          </p>
-        </header>
-
-        <!-- Section 1 -->
-        <section class="space-y-3">
-          <h3 class="text-base font-bold text-cyan-400 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-cyan-950 border border-cyan-800 text-cyan-400 flex items-center justify-center text-xs">1</span>
-            Dispersión en el Plasma Frío del Medio Interestelar (ISM)
-          </h3>
-          <p>
-            El medio interestelar contiene electrones libres con densidad $n_e \approx 0.03\text{ cm}^{-3}$. Para ondas electromagnéticas de radiofrecuencia ($\nu \gg \nu_p$, donde la frecuencia de plasma es $\nu_p \approx 2\text{ kHz}$), el índice de refracción del plasma frío no magnetizado es:
-          </p>
-          <div class="p-3 bg-slate-900 rounded-lg border border-slate-800 text-center font-mono text-cyan-300">
-            $$\mu(\nu) = \sqrt{1 - \left(\frac{\nu_p}{\nu}\right)^2} \approx 1 - \frac{1}{2}\left(\frac{\nu_p}{\nu}\right)^2$$
-          </div>
-          <p class="text-xs">
-            Como la velocidad de grupo de la radiación es $v_g = c \cdot \mu(\nu) < c$, las frecuencias más bajas viajan más lentamente que las frecuencias más altas. La columna total de electrones libres a lo largo de la línea de visión define la <strong>Medida de Dispersión</strong> ($\text{DM}$):
-          </p>
-          <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800 text-center font-mono text-amber-300 text-xs">
-            $$\text{DM} = \int_0^d n_e(l) \, dl \quad [\text{pc}\cdot\text{cm}^{-3}]$$
-          </div>
-        </section>
-
-        <!-- Section 2 -->
-        <section class="space-y-3">
-          <h3 class="text-base font-bold text-cyan-400 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-cyan-950 border border-cyan-800 text-cyan-400 flex items-center justify-center text-xs">2</span>
-            Ecuación del Retardo Dispersivo Cuadrático
-          </h3>
-          <p>
-            Integrando la diferencia de tiempo de viaje entre una frecuencia de radio $\nu$ y una frecuencia de referencia infinita $\nu_{\text{ref}} \to \infty$:
-          </p>
-          <div class="p-3 bg-slate-900 rounded-lg border border-slate-800 text-center font-mono text-emerald-300">
-            $$\Delta t = \mathcal{D} \cdot \text{DM} \cdot \left( \frac{1}{\nu^2} - \frac{1}{\nu_{\text{ref}}^2} \right)$$
-          </div>
-          <p class="text-xs">
-            Donde la constante astrofísica de dispersión (convención de Lorimer & Kramer, adoptada en TEMPO, PRESTO y pulsar-lite) se define de manera exacta como:
-          </p>
-          <div class="p-2 bg-slate-900 rounded-lg border border-slate-800 text-center font-mono text-slate-100 text-xs">
-            $$\mathcal{D} = \frac{e^2}{2\pi m_e c} = \frac{1}{2.41 \times 10^{-4}} \approx 4148.808\text{ MHz}^2\cdot\text{pc}^{-1}\cdot\text{cm}^3\cdot\text{s}$$
-          </div>
-        </section>
-
-        <!-- Section 3 -->
-        <section class="space-y-3">
-          <h3 class="text-base font-bold text-cyan-400 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-cyan-950 border border-cyan-800 text-cyan-400 flex items-center justify-center text-xs">3</span>
-            Dedispersión Incoherente y Smearing Intracanal
-          </h3>
-          <p>
-            En un banco de filtros multicanal (*filterbank*), la <strong>dedispersión incoherente</strong> consiste en retrasar digitalmente las series temporales de cada canal de frecuencia en $-\Delta t_c$ muestras, alineando temporalmente los pulsos antes de sumar todos los canales:
-          </p>
-          <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800 text-center font-mono text-purple-300 text-xs">
-            $$I_{\text{dedisp}}(t) = \sum_{c=1}^{N_{\text{chans}}} S(\nu_c, t + \Delta t_c)$$
-          </div>
-          <p class="text-xs">
-            Sin embargo, la dedispersión incoherente no puede corregir la dispersión continua que ocurre <em>dentro</em> de cada canal individual de ancho $\Delta\nu_{\text{chan}}$. Este ensanchamiento residual, denominado <strong>smearing intracanal</strong>, impone un límite instrumental irreductible:
-          </p>
-          <div class="p-2 bg-slate-900 rounded-lg border border-slate-800 text-center font-mono text-amber-300 text-xs">
-            $$\Delta t_{\text{chan}} = 2 \mathcal{D} \cdot \text{DM} \cdot \frac{|\Delta\nu_{\text{chan}}|}{\nu^3}$$
-          </div>
-        </section>
-
-        <!-- Section 4 -->
-        <section class="space-y-3">
-          <h3 class="text-base font-bold text-cyan-400 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-cyan-950 border border-cyan-800 text-cyan-400 flex items-center justify-center text-xs">4</span>
-            Plegado de Época (Epoch Folding) y Coherencia de Fase
-          </h3>
-          <p>
-            Dado que la emisión de un pulso individual está comúnmente sumergida por debajo del ruido térmico del receptor ($\text{SNR}_{\text{sample}} < 1$), se aprovecha la extraordinaria estabilidad rotacional del púlsar como reloj celeste para promediar miles de rotaciones mediante <strong>plegado de época</strong>:
-          </p>
-          <div class="p-3 bg-slate-900 rounded-lg border border-slate-800 text-center font-mono text-cyan-300">
-            $$\phi(t) = \left( \frac{t - t_0}{P} \right) \bmod 1.0 \in [0, 1)$$
-          </div>
-          <p class="text-xs">
-            La relación señal-ruido del pulso promediado crece asintóticamente con la raíz cuadrada del número de pulsos observados ($\text{SNR} \propto \sqrt{N_{\text{pulsos}}}$). Al graficar las subintegraciones sucesivas en una matriz de fase vs. tiempo, un valor correcto del período y la DM produce una columna estrictamente vertical, confirmando la coherencia temporal de la fuente.
-          </p>
-        </section>
-
-      </article>
     </section>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-800/80 bg-slate-950 py-6 mt-12 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-4">
+  <footer class="site-footer">
+    <div class="footer-inner">
       <div>
-        <p class="font-medium text-slate-400">pulsar-lite v2.0.0 — Radio Astronomy Pulsar Workbench</p>
-        <p class="text-[11px] text-slate-500">Desarrollado con rigor metrológico por Lorenzo Heyden (@lorenhey).</p>
+        <p>
+          <strong>pulsar-lite</strong> — Dedicado al dominio público bajo
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal (Public Domain Dedication)</a>
+          (<a href="https://github.com/lorenhey/pulsar-lite/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>).
+        </p>
+        <p>
+          La dedicación CC0 1.0 aplica íntegramente a la obra original de este repositorio (código Python, pruebas, documentación y aplicación web estática sin activos de terceros). Las dependencias externas declaradas en <code>pyproject.toml</code> conservan sus respectivas licencias originales.
+        </p>
       </div>
-      <div class="flex items-center gap-4 text-[11px]">
-        <a href="https://github.com/lorenhey/pulsar-lite" class="text-slate-400 hover:text-cyan-400 transition">Repositorio</a>
-        <span>•</span>
-        <a href="https://github.com/lorenhey/pulsar-lite/blob/master/LICENSE" class="text-slate-400 hover:text-cyan-400 transition">Licencia MIT</a>
-        <span>•</span>
-        <span class="text-slate-500">Zero-Backend Client-Side Web Application</span>
+      <div>
+        <p><a href="https://github.com/lorenhey/pulsar-lite" target="_blank" rel="noopener noreferrer">github.com/lorenhey/pulsar-lite</a></p>
       </div>
     </div>
   </footer>
 
-  <!-- Scripts in dependency order -->
   <script src="js/pulsar-engine.js"></script>
   <script src="js/pulsar-catalog.js"></script>
   <script src="js/pulsar-plotter.js"></script>
-  <script src="js/pulsar-cli.js"></script>
   <script src="js/pulsar-app.js"></script>
-
-  <!-- Auto-render KaTeX -->
-  <script>
-    document.addEventListener("DOMContentLoaded", function() {
-      if (typeof renderMathInElement === 'function') {
-        renderMathInElement(document.body, {
-          delimiters: [
-            {left: '$$', right: '$$', display: true},
-            {left: '$', right: '$', display: false}
-          ],
-          throwOnError: false
-        });
-      }
-    });
-  </script>
 </body>
 </html>
