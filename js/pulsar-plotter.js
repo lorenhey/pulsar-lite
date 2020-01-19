@@ -1,18 +1,51 @@
 /**
  * pulsar-lite — Scientific Plot Renderer
- * Archival observatory aesthetic: white plot fields, fine charcoal axes,
- * inverted grayscale waterfalls rendered via offscreen canvas embedded inside
- * exact SVG coordinate frames, and rust-red / ochre diagnostic overlays.
+ * Classic monochrome black & white plots adapting cleanly to Light (#ffffff)
+ * and Dark (#000000) themes, with crisp offscreen canvas waterfalls embedded
+ * inside exact SVG coordinate frames.
  */
 
 const PulsarPlotter = (() => {
-  const INK_PRIMARY = '#1b2e3c';
-  const INK_AXIS = '#2a2824';
-  const INK_LABEL = '#3f3c35';
-  const INK_GRID = '#e3dfd5';
-  const ACCENT_RUST = '#9b2c2c';
-  const ACCENT_OCHRE = '#8a5a14';
   const FONT_MONO = '"DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace';
+
+  function isDarkTheme() {
+    return document.documentElement.dataset.theme === 'dark';
+  }
+
+  function getPalette() {
+    if (isDarkTheme()) {
+      return {
+        dark: true,
+        bg: '#000000',
+        inkPrimary: '#f2f2f2',
+        areaFill: '#ffffff',
+        areaOpacity: '0.09',
+        axis: '#d4d4d4',
+        label: '#a6a6a6',
+        grid: '#262626',
+        baseline: '#787878',
+        markerRed: '#e05252',
+        markerCaliper: '#8bb8ff',
+        dotStroke: '#000000',
+        maskedRgb: [28, 28, 28]
+      };
+    }
+    return {
+      dark: false,
+      bg: '#ffffff',
+      inkPrimary: '#000000',
+      areaFill: '#000000',
+      areaOpacity: '0.07',
+      axis: '#111111',
+      label: '#333333',
+      grid: '#e2e2e2',
+      baseline: '#707070',
+      markerRed: '#b31b1b',
+      markerCaliper: '#004499',
+      dotStroke: '#ffffff',
+      maskedRgb: [236, 236, 236]
+    };
+  }
 
   function niceTicks(minVal, maxVal, count = 5) {
     const span = maxVal - minVal;
@@ -59,15 +92,14 @@ const PulsarPlotter = (() => {
   }
 
   /**
-   * Map normalized value [0, 1] to inverted observatory grayscale + subtle slate ink.
-   * 0 -> crisp paper white (#fbfaf6), 1 -> deep Prussian charcoal (#13212c).
+   * Pure achromatic grayscale ramp:
+   * Light theme: white (#ffffff) -> black (#000000)
+   * Dark theme:  black (#000000) -> white (#ffffff)
    */
-  function mapIntensityRgb(norm) {
+  function mapIntensityRgb(norm, dark) {
     const t = Math.pow(Math.max(0, Math.min(1, norm)), 1.05);
-    const r = Math.round(251 - t * (251 - 19));
-    const g = Math.round(250 - t * (250 - 33));
-    const b = Math.round(246 - t * (246 - 44));
-    return [r, g, b];
+    const v = dark ? Math.round(t * 255) : Math.round(255 - t * 255);
+    return [v, v, v];
   }
 
   /**
@@ -76,6 +108,7 @@ const PulsarPlotter = (() => {
   function renderFoldedProfile(container, foldResult) {
     if (!container || !foldResult) return;
 
+    const pal = getPalette();
     const width = 560;
     const height = 250;
     const padL = 64;
@@ -130,7 +163,7 @@ const PulsarPlotter = (() => {
     const peakX2 = mapX(peakPhase + 1.0);
     const peakY = mapY(prof[foldResult.maxBin]);
 
-    // W50 caliper on first cycle (place label cleanly to the right/left of pulse to avoid overlapping peak)
+    // W50 caliper on first cycle (placed cleanly next to pulse)
     const halfLevel = foldResult.baselineMean + foldResult.peakFlux * 0.5;
     const halfY = mapY(halfLevel);
     const w50Half = foldResult.w50Fraction * 0.5;
@@ -146,9 +179,9 @@ const PulsarPlotter = (() => {
     for (let p = 0; p <= 2.001; p += 0.5) {
       const x = mapX(p);
       xTicksSvg += `
-        <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="${INK_GRID}" stroke-width="${p === 1.0 ? 1.1 : 0.7}" ${p === 1.0 ? 'stroke-dasharray="3 3"' : ''}/>
-        <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${INK_AXIS}" stroke-width="1"/>
-        <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" fill="${INK_LABEL}" font-size="10" font-family='${FONT_MONO}' text-anchor="middle">${p.toFixed(1)}</text>
+        <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="${pal.grid}" stroke-width="${p === 1.0 ? 1.1 : 0.7}" ${p === 1.0 ? 'stroke-dasharray="3 3"' : ''}/>
+        <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${pal.axis}" stroke-width="1"/>
+        <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" fill="${pal.label}" font-size="10" font-family='${FONT_MONO}' text-anchor="middle">${p.toFixed(1)}</text>
       `;
     }
 
@@ -159,29 +192,29 @@ const PulsarPlotter = (() => {
       const y = mapY(v);
       if (y < padT + 2 || y > padT + plotH - 2) continue;
       yTicksSvg += `
-        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="${INK_GRID}" stroke-width="0.7"/>
-        <line x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" stroke="${INK_AXIS}" stroke-width="1"/>
-        <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" fill="${INK_LABEL}" font-size="10" font-family='${FONT_MONO}' text-anchor="end">${formatTick(v, ySpan)}</text>
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="${pal.grid}" stroke-width="0.7"/>
+        <line x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" stroke="${pal.axis}" stroke-width="1"/>
+        <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" fill="${pal.label}" font-size="10" font-family='${FONT_MONO}' text-anchor="end">${formatTick(v, ySpan)}</text>
       `;
     }
 
     container.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Perfil promedio plegado en dos ciclos de fase">
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#ffffff"/>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${pal.bg}"/>
         ${yTicksSvg}
         ${xTicksSvg}
-        <path d="${areaD}" fill="${INK_PRIMARY}" fill-opacity="0.08"/>
-        <line x1="${padL}" y1="${baseY.toFixed(2)}" x2="${padL + plotW}" y2="${baseY.toFixed(2)}" stroke="#7a7468" stroke-width="1" stroke-dasharray="4 3"/>
-        <path d="${lineD}" fill="none" stroke="${INK_PRIMARY}" stroke-width="1.6"/>
-        <line x1="${calX1.toFixed(2)}" y1="${halfY.toFixed(2)}" x2="${calX2.toFixed(2)}" y2="${halfY.toFixed(2)}" stroke="${ACCENT_OCHRE}" stroke-width="2"/>
-        <line x1="${calX1.toFixed(2)}" y1="${(halfY - 3).toFixed(2)}" x2="${calX1.toFixed(2)}" y2="${(halfY + 3).toFixed(2)}" stroke="${ACCENT_OCHRE}" stroke-width="1.4"/>
-        <line x1="${calX2.toFixed(2)}" y1="${(halfY - 3).toFixed(2)}" x2="${calX2.toFixed(2)}" y2="${(halfY + 3).toFixed(2)}" stroke="${ACCENT_OCHRE}" stroke-width="1.4"/>
-        <text x="${w50LabelX.toFixed(1)}" y="${w50LabelY.toFixed(1)}" fill="${ACCENT_OCHRE}" font-size="10" font-family='${FONT_MONO}' font-weight="bold" text-anchor="${w50Anchor}">W50 = ${foldResult.w50Ms.toFixed(2)} ms</text>
-        <circle cx="${peakX1.toFixed(2)}" cy="${peakY.toFixed(2)}" r="3.2" fill="${ACCENT_RUST}" stroke="#ffffff" stroke-width="1"/>
-        <circle cx="${peakX2.toFixed(2)}" cy="${peakY.toFixed(2)}" r="3.2" fill="${ACCENT_RUST}" stroke="#ffffff" stroke-width="1"/>
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${INK_AXIS}" stroke-width="1.1"/>
-        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${INK_AXIS}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Fase rotacional ϕ (2 ciclos)</text>
-        <text x="15" y="${padT + plotH / 2}" fill="${INK_AXIS}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Intensidad (u.a.)</text>
+        <path d="${areaD}" fill="${pal.areaFill}" fill-opacity="${pal.areaOpacity}"/>
+        <line x1="${padL}" y1="${baseY.toFixed(2)}" x2="${padL + plotW}" y2="${baseY.toFixed(2)}" stroke="${pal.baseline}" stroke-width="1" stroke-dasharray="4 3"/>
+        <path d="${lineD}" fill="none" stroke="${pal.inkPrimary}" stroke-width="1.6"/>
+        <line x1="${calX1.toFixed(2)}" y1="${halfY.toFixed(2)}" x2="${calX2.toFixed(2)}" y2="${halfY.toFixed(2)}" stroke="${pal.markerCaliper}" stroke-width="2"/>
+        <line x1="${calX1.toFixed(2)}" y1="${(halfY - 3).toFixed(2)}" x2="${calX1.toFixed(2)}" y2="${(halfY + 3).toFixed(2)}" stroke="${pal.markerCaliper}" stroke-width="1.4"/>
+        <line x1="${calX2.toFixed(2)}" y1="${(halfY - 3).toFixed(2)}" x2="${calX2.toFixed(2)}" y2="${(halfY + 3).toFixed(2)}" stroke="${pal.markerCaliper}" stroke-width="1.4"/>
+        <text x="${w50LabelX.toFixed(1)}" y="${w50LabelY.toFixed(1)}" fill="${pal.markerCaliper}" font-size="10" font-family='${FONT_MONO}' font-weight="bold" text-anchor="${w50Anchor}">W50 = ${foldResult.w50Ms.toFixed(2)} ms</text>
+        <circle cx="${peakX1.toFixed(2)}" cy="${peakY.toFixed(2)}" r="3.2" fill="${pal.markerRed}" stroke="${pal.dotStroke}" stroke-width="1"/>
+        <circle cx="${peakX2.toFixed(2)}" cy="${peakY.toFixed(2)}" r="3.2" fill="${pal.markerRed}" stroke="${pal.dotStroke}" stroke-width="1"/>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${pal.axis}" stroke-width="1.1"/>
+        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Fase rotacional ϕ (2 ciclos)</text>
+        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Intensidad (u.a.)</text>
       </svg>
     `;
   }
@@ -192,6 +225,7 @@ const PulsarPlotter = (() => {
   function renderSubintegrations(container, subData) {
     if (!container || !subData) return;
 
+    const pal = getPalette();
     const width = 440;
     const height = 250;
     const padL = 54;
@@ -205,14 +239,12 @@ const PulsarPlotter = (() => {
     const { nSub, nBins, durationS, matrix } = subData;
     const cols = nBins * 2;
 
-    // Render crisp offscreen canvas: row 0 = top (latest subint), row nSub-1 = bottom (t = 0)
     const canvas = document.createElement('canvas');
     canvas.width = cols;
     canvas.height = nSub;
     const ctx = canvas.getContext('2d');
     const imgData = ctx.createImageData(cols, nSub);
 
-    // Flatten for global robust bounds (keeps quiet subints honest)
     const flat = new Float32Array(nSub * nBins);
     let ptr = 0;
     for (let s = 0; s < nSub; s++) {
@@ -224,12 +256,12 @@ const PulsarPlotter = (() => {
     const span = Math.max(1e-6, hi - lo);
 
     for (let s = 0; s < nSub; s++) {
-      const yRow = nSub - 1 - s; // t=0 at bottom, t=durationS at top
+      const yRow = nSub - 1 - s;
       const rowData = matrix[s];
       for (let k = 0; k < cols; k++) {
         const val = rowData[k % nBins];
         const norm = (val - lo) / span;
-        const [r, g, b] = mapIntensityRgb(norm);
+        const [r, g, b] = mapIntensityRgb(norm, pal.dark);
         const idx = (yRow * cols + k) * 4;
         imgData.data[idx] = r;
         imgData.data[idx + 1] = g;
@@ -240,7 +272,6 @@ const PulsarPlotter = (() => {
     ctx.putImageData(imgData, 0, 0);
     const dataUrl = canvas.toDataURL('image/png');
 
-    // Time axis units (ms if < 1 s, else s)
     const useMs = durationS < 1.0;
     const tMaxDisp = useMs ? durationS * 1000.0 : durationS;
     const tUnit = useMs ? 'ms' : 's';
@@ -249,8 +280,8 @@ const PulsarPlotter = (() => {
     for (let p = 0; p <= 2.001; p += 0.5) {
       const x = padL + (p / 2.0) * plotW;
       xTicksSvg += `
-        <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${INK_AXIS}" stroke-width="1"/>
-        <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" fill="${INK_LABEL}" font-size="10" font-family='${FONT_MONO}' text-anchor="middle">${p.toFixed(1)}</text>
+        <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${pal.axis}" stroke-width="1"/>
+        <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" fill="${pal.label}" font-size="10" font-family='${FONT_MONO}' text-anchor="middle">${p.toFixed(1)}</text>
       `;
     }
 
@@ -260,8 +291,8 @@ const PulsarPlotter = (() => {
       const y = (padT + plotH) - (v / Math.max(1e-9, tMaxDisp)) * plotH;
       if (y < padT - 1 || y > padT + plotH + 1) continue;
       yTicksSvg += `
-        <line x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" stroke="${INK_AXIS}" stroke-width="1"/>
-        <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" fill="${INK_LABEL}" font-size="10" font-family='${FONT_MONO}' text-anchor="end">${formatTick(v, tMaxDisp)}</text>
+        <line x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" stroke="${pal.axis}" stroke-width="1"/>
+        <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" fill="${pal.label}" font-size="10" font-family='${FONT_MONO}' text-anchor="end">${formatTick(v, tMaxDisp)}</text>
       `;
     }
 
@@ -269,26 +300,25 @@ const PulsarPlotter = (() => {
 
     container.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Matriz de subintegraciones tiempo frente a fase">
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#fbfaf6"/>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${pal.bg}"/>
         <image href="${dataUrl}" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" preserveAspectRatio="none" style="image-rendering: pixelated;"/>
-        <line x1="${midX.toFixed(1)}" y1="${padT}" x2="${midX.toFixed(1)}" y2="${padT + plotH}" stroke="${ACCENT_RUST}" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.65"/>
+        <line x1="${midX.toFixed(1)}" y1="${padT}" x2="${midX.toFixed(1)}" y2="${padT + plotH}" stroke="${pal.markerRed}" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7"/>
         ${xTicksSvg}
         ${yTicksSvg}
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${INK_AXIS}" stroke-width="1.1"/>
-        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${INK_AXIS}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Fase rotacional ϕ (2 ciclos)</text>
-        <text x="15" y="${padT + plotH / 2}" fill="${INK_AXIS}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Tiempo (${tUnit})</text>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${pal.axis}" stroke-width="1.1"/>
+        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Fase rotacional ϕ (2 ciclos)</text>
+        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Tiempo (${tUnit})</text>
       </svg>
     `;
   }
 
   /**
    * 3. Dynamic Spectrum / Filterbank Waterfall (Frequency vs. Time)
-   * Supports mode = 'raw' (with theoretical nu^-2 dispersion track) or
-   * mode = 'dedispersed' (channel-shifted at trialDm so the pulse straightens).
    */
   function renderDynamicSpectrum(container, obs, trialDm, trialPeriodS, peakPhase = 0.5, mode = 'raw') {
     if (!container || !obs) return;
 
+    const pal = getPalette();
     const width = 560;
     const height = 250;
     const padL = 64;
@@ -304,14 +334,12 @@ const PulsarPlotter = (() => {
     const freqSpan = Math.max(1e-6, highestFreq - lowestFreq);
     const bandDelay = PulsarEngine.dispersionDelay(Math.max(trialDm, obs.trueDm || 0), lowestFreq, highestFreq);
 
-    // Choose a resolved time window (~2.5 periods + band delay) so individual sweeps are visible
     const baseP = trialPeriodS > 0 ? trialPeriodS : (obs.truePeriodS || obs.durationS * 0.25);
     const targetWindowS = Math.max(baseP * 2.4, bandDelay * 1.65 + baseP * 0.7);
     const windowS = Math.min(obs.durationS, targetWindowS);
     const windowSamples = Math.max(16, Math.min(obs.nSamples, Math.floor(windowS / obs.tsampS)));
     const actualWindowS = windowSamples * obs.tsampS;
 
-    // Source 2D array: raw slice or dedispersed slice
     const srcSlice = (mode === 'dedispersed')
       ? PulsarEngine.getDedispersedSlice(obs, trialDm, 0, windowSamples)
       : obs.data.subarray(0, windowSamples * obs.nChans);
@@ -321,7 +349,6 @@ const PulsarPlotter = (() => {
     const grid = new Float32Array(nRows * nCols);
 
     for (let c = 0; c < nRows; c++) {
-      // Map physical channel frequency to display row (highest freq at top row 0)
       const rowFloat = ((highestFreq - obs.freqs[c]) / freqSpan) * (nRows - 1);
       const dispRow = Math.max(0, Math.min(nRows - 1, Math.round(rowFloat)));
 
@@ -355,14 +382,13 @@ const PulsarPlotter = (() => {
         const v = grid[rIdx * nCols + col];
         const pxIdx = (rIdx * nCols + col) * 4;
         if (!isFinite(v)) {
-          // Masked / shifted edge region: subtle warm parchment
-          imgData.data[pxIdx] = 240;
-          imgData.data[pxIdx + 1] = 236;
-          imgData.data[pxIdx + 2] = 226;
+          imgData.data[pxIdx] = pal.maskedRgb[0];
+          imgData.data[pxIdx + 1] = pal.maskedRgb[1];
+          imgData.data[pxIdx + 2] = pal.maskedRgb[2];
           imgData.data[pxIdx + 3] = 255;
         } else {
           const norm = (v - lo) / span;
-          const [r, g, b] = mapIntensityRgb(norm);
+          const [r, g, b] = mapIntensityRgb(norm, pal.dark);
           imgData.data[pxIdx] = r;
           imgData.data[pxIdx + 1] = g;
           imgData.data[pxIdx + 2] = b;
@@ -373,7 +399,6 @@ const PulsarPlotter = (() => {
     ctx.putImageData(imgData, 0, 0);
     const dataUrl = canvas.toDataURL('image/png');
 
-    // Anchor overlay on first pulse arrival at highest frequency
     const tAnchor = obs.isSynthetic ? (0.5 * (obs.truePeriodS || baseP)) : (peakPhase * baseP);
     let overlaySvg = '';
 
@@ -390,16 +415,15 @@ const PulsarPlotter = (() => {
         }
       }
       if (sweepPath) {
-        overlaySvg = `<path d="${sweepPath}" fill="none" stroke="${ACCENT_RUST}" stroke-width="2" stroke-dasharray="5 3"/>`;
+        overlaySvg = `<path d="${sweepPath}" fill="none" stroke="${pal.markerRed}" stroke-width="2" stroke-dasharray="5 3"/>`;
       }
     } else {
       const px = padL + (tAnchor / actualWindowS) * plotW;
       if (px >= padL && px <= padL + plotW) {
-        overlaySvg = `<line x1="${px.toFixed(2)}" y1="${padT}" x2="${px.toFixed(2)}" y2="${padT + plotH}" stroke="${ACCENT_RUST}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+        overlaySvg = `<line x1="${px.toFixed(2)}" y1="${padT}" x2="${px.toFixed(2)}" y2="${padT + plotH}" stroke="${pal.markerRed}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
       }
     }
 
-    // X ticks (ms if window < 1 s, else s)
     const useMs = actualWindowS < 1.0;
     const tMaxDisp = useMs ? actualWindowS * 1000.0 : actualWindowS;
     const tUnit = useMs ? 'ms' : 's';
@@ -409,33 +433,32 @@ const PulsarPlotter = (() => {
       const x = padL + (v / Math.max(1e-9, tMaxDisp)) * plotW;
       if (x < padL - 1 || x > padL + plotW + 1) continue;
       xTicksSvg += `
-        <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${INK_AXIS}" stroke-width="1"/>
-        <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" fill="${INK_LABEL}" font-size="10" font-family='${FONT_MONO}' text-anchor="middle">${formatTick(v, tMaxDisp)}</text>
+        <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${pal.axis}" stroke-width="1"/>
+        <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" fill="${pal.label}" font-size="10" font-family='${FONT_MONO}' text-anchor="middle">${formatTick(v, tMaxDisp)}</text>
       `;
     }
 
-    // Y ticks (Frequency MHz)
     const yTicks = niceTicks(lowestFreq, highestFreq, 5);
     let yTicksSvg = '';
     for (const f of yTicks) {
       const y = padT + ((highestFreq - f) / freqSpan) * plotH;
       if (y < padT - 1 || y > padT + plotH + 1) continue;
       yTicksSvg += `
-        <line x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" stroke="${INK_AXIS}" stroke-width="1"/>
-        <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" fill="${INK_LABEL}" font-size="10" font-family='${FONT_MONO}' text-anchor="end">${f.toFixed(0)}</text>
+        <line x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" stroke="${pal.axis}" stroke-width="1"/>
+        <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" fill="${pal.label}" font-size="10" font-family='${FONT_MONO}' text-anchor="end">${f.toFixed(0)}</text>
       `;
     }
 
     container.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Espectro dinámico frecuencia frente a tiempo">
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#fbfaf6"/>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${pal.bg}"/>
         <image href="${dataUrl}" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" preserveAspectRatio="none" style="image-rendering: pixelated;"/>
         ${overlaySvg}
         ${xTicksSvg}
         ${yTicksSvg}
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${INK_AXIS}" stroke-width="1.1"/>
-        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${INK_AXIS}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Tiempo (${tUnit}) — ventana inicial de ${formatTick(tMaxDisp, tMaxDisp)} ${tUnit}</text>
-        <text x="15" y="${padT + plotH / 2}" fill="${INK_AXIS}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Frecuencia (MHz)</text>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${pal.axis}" stroke-width="1.1"/>
+        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Tiempo (${tUnit}) — ventana inicial de ${formatTick(tMaxDisp, tMaxDisp)} ${tUnit}</text>
+        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Frecuencia (MHz)</text>
       </svg>
     `;
   }
@@ -446,6 +469,7 @@ const PulsarPlotter = (() => {
   function renderDmCurve(container, curveData, activeDm) {
     if (!container || !curveData) return;
 
+    const pal = getPalette();
     const width = 440;
     const height = 250;
     const padL = 50;
@@ -486,9 +510,9 @@ const PulsarPlotter = (() => {
       const x = mapX(v);
       if (x < padL - 1 || x > padL + plotW + 1) continue;
       xTicksSvg += `
-        <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="${INK_GRID}" stroke-width="0.7"/>
-        <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${INK_AXIS}" stroke-width="1"/>
-        <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" fill="${INK_LABEL}" font-size="10" font-family='${FONT_MONO}' text-anchor="middle">${formatTick(v, dmSpan)}</text>
+        <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="${pal.grid}" stroke-width="0.7"/>
+        <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${pal.axis}" stroke-width="1"/>
+        <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" fill="${pal.label}" font-size="10" font-family='${FONT_MONO}' text-anchor="middle">${formatTick(v, dmSpan)}</text>
       `;
     }
 
@@ -498,24 +522,24 @@ const PulsarPlotter = (() => {
       const y = mapY(v);
       if (y < padT - 1 || y > padT + plotH + 1) continue;
       yTicksSvg += `
-        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="${INK_GRID}" stroke-width="0.7"/>
-        <line x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" stroke="${INK_AXIS}" stroke-width="1"/>
-        <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" fill="${INK_LABEL}" font-size="10" font-family='${FONT_MONO}' text-anchor="end">${formatTick(v, maxSnr)}</text>
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="${pal.grid}" stroke-width="0.7"/>
+        <line x1="${padL - 4}" y1="${y.toFixed(1)}" x2="${padL}" y2="${y.toFixed(1)}" stroke="${pal.axis}" stroke-width="1"/>
+        <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" fill="${pal.label}" font-size="10" font-family='${FONT_MONO}' text-anchor="end">${formatTick(v, maxSnr)}</text>
       `;
     }
 
     container.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Curva de ensayo relación señal a ruido frente a DM">
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#ffffff"/>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${pal.bg}"/>
         ${yTicksSvg}
         ${xTicksSvg}
-        <path d="${lineD}" fill="none" stroke="${INK_PRIMARY}" stroke-width="1.8"/>
-        ${inRange ? `<line x1="${activeX.toFixed(2)}" y1="${padT}" x2="${activeX.toFixed(2)}" y2="${padT + plotH}" stroke="${ACCENT_RUST}" stroke-width="1.4" stroke-dasharray="4 3"/>` : ''}
-        <circle cx="${bestX.toFixed(2)}" cy="${bestY.toFixed(2)}" r="3.5" fill="#ffffff" stroke="${INK_PRIMARY}" stroke-width="1.8"/>
-        <text x="${bestLabelX.toFixed(1)}" y="${bestLabelY.toFixed(1)}" fill="${INK_PRIMARY}" font-size="10" font-family='${FONT_MONO}' font-weight="bold" text-anchor="middle">máx ${bestDm.toFixed(2)} (${bestSnr.toFixed(1)}σ)</text>
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${INK_AXIS}" stroke-width="1.1"/>
-        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${INK_AXIS}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">DM de ensayo (pc cm⁻³)</text>
-        <text x="15" y="${padT + plotH / 2}" fill="${INK_AXIS}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">S/N pico (σ)</text>
+        <path d="${lineD}" fill="none" stroke="${pal.inkPrimary}" stroke-width="1.8"/>
+        ${inRange ? `<line x1="${activeX.toFixed(2)}" y1="${padT}" x2="${activeX.toFixed(2)}" y2="${padT + plotH}" stroke="${pal.markerRed}" stroke-width="1.4" stroke-dasharray="4 3"/>` : ''}
+        <circle cx="${bestX.toFixed(2)}" cy="${bestY.toFixed(2)}" r="3.5" fill="${pal.bg}" stroke="${pal.inkPrimary}" stroke-width="1.8"/>
+        <text x="${bestLabelX.toFixed(1)}" y="${bestLabelY.toFixed(1)}" fill="${pal.inkPrimary}" font-size="10" font-family='${FONT_MONO}' font-weight="bold" text-anchor="middle">máx ${bestDm.toFixed(2)} (${bestSnr.toFixed(1)}σ)</text>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${pal.axis}" stroke-width="1.1"/>
+        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">DM de ensayo (pc cm⁻³)</text>
+        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">S/N pico (σ)</text>
       </svg>
     `;
   }

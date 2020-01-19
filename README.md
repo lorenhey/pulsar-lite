@@ -1,7 +1,7 @@
 # pulsar-lite
 
 [![Deploy pulsar-lite to GitHub Pages](https://github.com/lorenhey/pulsar-lite/actions/workflows/deploy.yml/badge.svg)](https://github.com/lorenhey/pulsar-lite/actions/workflows/deploy.yml)
-[![Sitio web](https://img.shields.io/badge/web-GitHub%20Pages-1b2e3c.svg)](https://lorenhey.github.io/pulsar-lite/)
+[![Sitio web](https://img.shields.io/badge/web-GitHub%20Pages-111111.svg)](https://lorenhey.github.io/pulsar-lite/)
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/)
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
 

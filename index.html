@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>pulsar-lite — Dedispersión incoherente y plegado por época</title>
   <meta name="description" content="Laboratorio ligero de radioastronomía para inspeccionar espectros dinámicos, dedispersar incoherentemente y plegar perfiles de púlsares.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b2e3c'/%3E%3Cpath d='M2 23 L10 23 L13 19 L16 6 L19 19 L22 23 L30 23' fill='none' stroke='%23f4f2eb' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Cpath d='M2 23 L10 23 L13 19 L16 6 L19 19 L22 23 L30 23' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var pref = 'system';
+      try {
+        var saved = localStorage.getItem('pulsar-lite-theme');
+        if (saved === 'light' || saved === 'dark' || saved === 'system') pref = saved;
+      } catch (e) {}
+      var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.themePref = pref;
+      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,13 +28,20 @@
         <h1>pulsar-lite</h1><span class="brand-version">v2.0.0</span>
         <p class="brand-subtitle">Inspección de espectros dinámicos, dedispersión incoherente y plegado por época para púlsares de radio.</p>
       </div>
-      <nav class="site-nav" aria-label="Navegación principal">
-        <a href="#banco">Banco de plegado</a>
-        <a href="#catalogo">Catálogo de referencia</a>
-        <a href="#fisica">Referencia física</a>
-        <a href="#cli">Python y CLI</a>
-        <a href="https://github.com/lorenhey/pulsar-lite" target="_blank" rel="noopener noreferrer">Repositorio</a>
-      </nav>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a href="#banco">Banco de plegado</a>
+          <a href="#catalogo">Catálogo de referencia</a>
+          <a href="#fisica">Referencia física</a>
+          <a href="#cli">Python y CLI</a>
+          <a href="https://github.com/lorenhey/pulsar-lite" target="_blank" rel="noopener noreferrer">Repositorio</a>
+        </nav>
+        <div class="theme-switch" role="group" aria-label="Tema visual">
+          <button type="button" class="theme-btn" data-theme-value="system" aria-pressed="true">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false">Claro</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -144,7 +163,7 @@
               </div>
               <div id="folded-profile-container"></div>
               <figcaption class="figure-caption">
-                Dos ciclos completos de fase rotacional [0, 2]. La línea punteada marca la línea de base fuera de pulso y el segmento ocre el ancho a mitad de altura (W50).
+                Dos ciclos completos de fase rotacional [0, 2]. La línea punteada marca la línea de base fuera de pulso y el segmento marcado el ancho a mitad de altura (W50).
               </figcaption>
             </figure>
 
@@ -166,7 +185,7 @@
               </div>
               <div id="dynamic-spectrum-container"></div>
               <figcaption class="figure-caption">
-                Escala invertida (oscuro = mayor potencia). Alterná a «Dedispersado al DM actual» para comprobar cómo desaparece la curvatura dispersiva ν⁻².
+                Escala monocroma de intensidad (mayor contraste = mayor potencia). Alterná a «Dedispersado al DM actual» para comprobar cómo desaparece la curvatura dispersiva ν⁻².
               </figcaption>
             </figure>
 

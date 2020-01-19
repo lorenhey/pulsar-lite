@@ -1,23 +1,100 @@
-/* pulsar-lite — Observatory diagnostic sheet & technical manual stylesheet */
-/* Palette: archival paper (#f4f2eb), white figures (#ffffff), control rail (#ebe8df),
-   deep Prussian observatory slate (#1b2e3c), rust-red diagnostic accent (#9b2c2c),
-   and dark technical ochre (#8a5a14). Zero external dependencies. */
+/* pulsar-lite — Classic monochrome black & white observatory stylesheet
+   Supports System (default), Dark (#000000), and Light (#ffffff) modes.
+   Pure achromatic palette — zero warm cream/brown tints, zero external CDNs. */
 
 :root {
-  --paper: #f4f2eb;
+  color-scheme: light;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --rail: #ebe8df;
-  --ink: #1c1b18;
-  --ink-muted: #524e45;
-  --rule: #bfb9aa;
-  --rule-light: #dad5c8;
-  --prussian: #1b2e3c;
-  --prussian-link: #1c4b6e;
-  --rust: #9b2c2c;
-  --ochre: #8a5a14;
+  --rail: #f4f4f4;
+  --fieldset-bg: #ffffff;
+  --thead-bg: #eeeeee;
+  --stripe-bg: #fafafa;
+  --eq-bg: #f8f8f8;
+  --header-bg: #000000;
+  --header-ink: #ffffff;
+  --header-muted: #cccccc;
+  --header-border: #333333;
+  --ink: #000000;
+  --ink-muted: #525252;
+  --rule: #c4c4c4;
+  --rule-light: #e2e2e2;
+  --input-border: #8a8a8a;
+  --btn-bg: #f2f2f2;
+  --btn-hover: #e2e2e2;
+  --btn-border: #767676;
+  --primary-bg: #111111;
+  --primary-hover: #2d2d2d;
+  --primary-ink: #ffffff;
+  --link: #004499;
+  --link-hover: #b31b1b;
+  --error: #b31b1b;
+  --accent-range: #111111;
   --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
   --font-ui: Tahoma, Verdana, "DejaVu Sans", sans-serif;
   --font-mono: "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000;
+    --surface: #0a0a0a;
+    --rail: #0d0d0d;
+    --fieldset-bg: #000000;
+    --thead-bg: #161616;
+    --stripe-bg: #0f0f0f;
+    --eq-bg: #0e0e0e;
+    --header-bg: #000000;
+    --header-ink: #ffffff;
+    --header-muted: #b3b3b3;
+    --header-border: #383838;
+    --ink: #f0f0f0;
+    --ink-muted: #a3a3a3;
+    --rule: #3a3a3a;
+    --rule-light: #242424;
+    --input-border: #595959;
+    --btn-bg: #171717;
+    --btn-hover: #262626;
+    --btn-border: #5c5c5c;
+    --primary-bg: #f0f0f0;
+    --primary-hover: #ffffff;
+    --primary-ink: #000000;
+    --link: #8bb8ff;
+    --link-hover: #e05252;
+    --error: #e05252;
+    --accent-range: #e6e6e6;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --rail: #0d0d0d;
+  --fieldset-bg: #000000;
+  --thead-bg: #161616;
+  --stripe-bg: #0f0f0f;
+  --eq-bg: #0e0e0e;
+  --header-bg: #000000;
+  --header-ink: #ffffff;
+  --header-muted: #b3b3b3;
+  --header-border: #383838;
+  --ink: #f0f0f0;
+  --ink-muted: #a3a3a3;
+  --rule: #3a3a3a;
+  --rule-light: #242424;
+  --input-border: #595959;
+  --btn-bg: #171717;
+  --btn-hover: #262626;
+  --btn-border: #5c5c5c;
+  --primary-bg: #f0f0f0;
+  --primary-hover: #ffffff;
+  --primary-ink: #000000;
+  --link: #8bb8ff;
+  --link-hover: #e05252;
+  --error: #e05252;
+  --accent-range: #e6e6e6;
 }
 
 *,
@@ -27,27 +104,27 @@
 }
 
 html {
-  background-color: var(--paper);
+  background-color: var(--bg);
   color: var(--ink);
   font-size: 15px;
 }
 
 body {
   margin: 0;
-  background-color: var(--paper);
+  background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
   line-height: 1.5;
 }
 
 a {
-  color: var(--prussian-link);
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 a:hover {
-  color: var(--rust);
+  color: var(--link-hover);
 }
 
 code,
@@ -59,12 +136,12 @@ pre,
 }
 
 /* =========================================================
-   Observatory top header (solid band, non-sticky)
+   Top header (solid black bar, non-sticky)
    ========================================================= */
 .site-header {
-  background-color: var(--prussian);
-  color: #f4f2eb;
-  border-bottom: 3px solid var(--ochre);
+  background-color: var(--header-bg);
+  color: var(--header-ink);
+  border-bottom: 1px solid var(--header-border);
 }
 
 .header-inner {
@@ -74,7 +151,7 @@ pre,
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px 24px;
 }
 
@@ -84,7 +161,7 @@ pre,
   font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  color: #ffffff;
+  color: var(--header-ink);
   display: inline;
 }
 
@@ -92,24 +169,31 @@ pre,
   margin-left: 8px;
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: #cfc9ba;
+  color: var(--header-muted);
 }
 
 .brand-subtitle {
   margin: 3px 0 0;
   font-size: 0.88rem;
-  color: #d7d4cb;
+  color: var(--header-muted);
+}
+
+.header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
 }
 
 .site-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  font-size: 0.88rem;
+  gap: 15px;
+  font-size: 0.86rem;
 }
 
 .site-nav a {
-  color: #edeae1;
+  color: #e6e6e6;
   text-decoration: none;
   border-bottom: 1px solid transparent;
   padding-bottom: 1px;
@@ -118,7 +202,41 @@ pre,
 .site-nav a:hover,
 .site-nav a:focus {
   color: #ffffff;
-  border-bottom-color: #d7c7a3;
+  border-bottom-color: #ffffff;
+}
+
+/* 3-way classic monochrome theme toggle (Sistema / Oscuro / Claro) */
+.theme-switch {
+  display: inline-flex;
+  border: 1px solid #666666;
+}
+
+.theme-btn {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  padding: 4px 8px;
+  border: none;
+  border-right: 1px solid #666666;
+  border-radius: 0;
+  background-color: #000000;
+  color: #d4d4d4;
+  cursor: pointer;
+}
+
+.theme-btn:last-child {
+  border-right: none;
+}
+
+.theme-btn:hover {
+  background-color: #242424;
+  color: #ffffff;
+}
+
+.theme-btn[aria-pressed="true"] {
+  background-color: #ffffff;
+  color: #000000;
+  font-weight: 700;
 }
 
 /* =========================================================
@@ -141,7 +259,7 @@ pre,
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 700;
-  color: var(--prussian);
+  color: var(--ink);
 }
 
 .section-intro {
@@ -170,7 +288,7 @@ pre,
 
 .control-rail fieldset {
   border: 1px solid var(--rule);
-  background-color: #f8f6f0;
+  background-color: var(--fieldset-bg);
   margin: 0 0 12px;
   padding: 10px 10px 11px;
 }
@@ -183,7 +301,7 @@ pre,
   font-family: var(--font-serif);
   font-size: 0.94rem;
   font-weight: 700;
-  color: var(--prussian);
+  color: var(--ink);
   padding: 0 5px;
 }
 
@@ -220,7 +338,7 @@ pre,
 .live-val {
   font-family: var(--font-mono);
   font-size: 0.82rem;
-  color: var(--prussian);
+  color: var(--ink);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -232,8 +350,8 @@ input[type="file"] {
   font-family: var(--font-ui);
   font-size: 0.84rem;
   color: var(--ink);
-  background-color: #ffffff;
-  border: 1px solid #8f8a7d;
+  background-color: var(--surface);
+  border: 1px solid var(--input-border);
   padding: 5px 6px;
   border-radius: 1px;
 }
@@ -246,7 +364,7 @@ input[type="number"] {
 input[type="range"] {
   width: 100%;
   margin: 3px 0 6px;
-  accent-color: var(--prussian);
+  accent-color: var(--accent-range);
 }
 
 input[type="file"] {
@@ -283,6 +401,10 @@ input[type="file"] {
   cursor: pointer;
 }
 
+.radio-row input[type="radio"] {
+  accent-color: var(--accent-range);
+}
+
 .field-hint {
   margin: 4px 0 0;
   font-size: 0.78rem;
@@ -300,7 +422,7 @@ input[type="file"] {
 }
 
 .status-error {
-  color: var(--rust);
+  color: var(--error);
   font-weight: 700;
 }
 
@@ -315,26 +437,26 @@ button {
   font-family: var(--font-ui);
   font-size: 0.82rem;
   padding: 6px 8px;
-  border: 1px solid #6f6a5e;
-  background-color: #f3f1ea;
+  border: 1px solid var(--btn-border);
+  background-color: var(--btn-bg);
   color: var(--ink);
   border-radius: 1px;
   cursor: pointer;
 }
 
 button:hover {
-  background-color: #e4e0d4;
+  background-color: var(--btn-hover);
 }
 
 button.btn-primary {
-  background-color: var(--prussian);
-  border-color: var(--prussian);
-  color: #ffffff;
+  background-color: var(--primary-bg);
+  border-color: var(--primary-bg);
+  color: var(--primary-ink);
   font-weight: 700;
 }
 
 button.btn-primary:hover {
-  background-color: #254054;
+  background-color: var(--primary-hover);
 }
 
 button.btn-inline {
@@ -378,7 +500,6 @@ button.btn-inline {
 
 .meta-table tr.meta-emphasis td {
   font-weight: 700;
-  color: var(--prussian);
 }
 
 .diag-note {
@@ -400,7 +521,7 @@ button.btn-inline {
 .sheet-header {
   background-color: var(--surface);
   border: 1px solid var(--rule);
-  border-bottom: 2px solid var(--prussian);
+  border-bottom: 2px solid var(--ink);
   padding: 10px 14px;
   margin-bottom: 12px;
 }
@@ -409,7 +530,7 @@ button.btn-inline {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 1.18rem;
-  color: var(--prussian);
+  color: var(--ink);
 }
 
 .sheet-subline {
@@ -487,13 +608,13 @@ button.btn-inline {
 }
 
 .catalog-table thead th {
-  background-color: #ece9e0;
-  color: var(--prussian);
+  background-color: var(--thead-bg);
+  color: var(--ink);
   font-family: var(--font-ui);
   font-weight: 700;
   text-align: left;
   padding: 8px 10px;
-  border-bottom: 2px solid var(--prussian);
+  border-bottom: 2px solid var(--ink);
   white-space: nowrap;
 }
 
@@ -508,7 +629,7 @@ button.btn-inline {
 }
 
 .catalog-table tbody tr:nth-child(even) {
-  background-color: #faf9f5;
+  background-color: var(--stripe-bg);
 }
 
 .catalog-table tbody tr:last-child td {
@@ -559,7 +680,7 @@ button.btn-inline {
   margin: 22px 0 6px;
   font-family: var(--font-serif);
   font-size: 1.08rem;
-  color: var(--prussian);
+  color: var(--ink);
 }
 
 .prose-column p {
@@ -569,7 +690,7 @@ button.btn-inline {
 .eq-block {
   margin: 14px 0 16px;
   padding: 10px 16px;
-  background-color: #faf9f5;
+  background-color: var(--eq-bg);
   border-top: 1px solid var(--rule-light);
   border-bottom: 1px solid var(--rule-light);
   font-family: var(--font-serif);
@@ -645,9 +766,9 @@ button.btn-inline {
 }
 
 .scope-table thead th {
-  background-color: #ece9e0;
-  color: var(--prussian);
-  border-bottom: 2px solid var(--prussian);
+  background-color: var(--thead-bg);
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
 }
 
 .scope-table tbody tr:last-child td {
@@ -700,9 +821,24 @@ button.btn-inline {
 }
 
 /* =========================================================
-   Print stylesheet (diagnostic sheet)
+   Print stylesheet (always crisp black on white)
    ========================================================= */
 @media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --rail: #ffffff;
+    --fieldset-bg: #ffffff;
+    --thead-bg: #eeeeee;
+    --stripe-bg: #ffffff;
+    --eq-bg: #ffffff;
+    --ink: #000000;
+    --ink-muted: #333333;
+    --rule: #666666;
+    --rule-light: #cccccc;
+  }
   html,
   body {
     background: #ffffff;
@@ -718,7 +854,7 @@ button.btn-inline {
   .brand-version {
     color: #000000;
   }
-  .site-nav,
+  .header-right,
   .control-rail fieldset:first-child,
   .control-rail fieldset:nth-child(2),
   .col-action,
@@ -726,12 +862,6 @@ button.btn-inline {
     display: none;
   }
   .workbench-layout {
-    grid-template-columns: 220px 1fr;
-  }
-  .control-rail,
-  .figure-panel,
-  .sheet-header {
-    background: #ffffff;
-    border-color: #666666;
+    grid-template-columns: 230px 1fr;
   }
 }

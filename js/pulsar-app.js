@@ -39,6 +39,71 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetParams = document.getElementById('btn-reset-params');
   const btnExportJson = document.getElementById('btn-export-json');
   const btnPrint = document.getElementById('btn-print');
+  const themeButtons = document.querySelectorAll('.theme-btn');
+
+  // Theme controller (System default / Dark / Light)
+  const THEME_STORAGE_KEY = 'pulsar-lite-theme';
+  const darkMediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function resolveTheme(pref) {
+    if (pref === 'dark' || pref === 'light') return pref;
+    return (darkMediaQuery && darkMediaQuery.matches) ? 'dark' : 'light';
+  }
+
+  function applyTheme(pref, rerender = true) {
+    const validPref = (pref === 'dark' || pref === 'light' || pref === 'system') ? pref : 'system';
+    const effective = resolveTheme(validPref);
+    document.documentElement.dataset.themePref = validPref;
+    document.documentElement.dataset.theme = effective;
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, validPref);
+    } catch (e) {}
+
+    themeButtons.forEach((btn) => {
+      const active = btn.getAttribute('data-theme-value') === validPref;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    if (rerender && appState.observation) {
+      rerenderPlots();
+    }
+  }
+
+  function rerenderPlots() {
+    if (appState.foldResult) {
+      PulsarPlotter.renderFoldedProfile(foldedProfileContainer, appState.foldResult);
+    }
+    if (appState.subintegrations) {
+      PulsarPlotter.renderSubintegrations(subintegrationsContainer, appState.subintegrations);
+    }
+    renderDynamicSpectrumOnly();
+    if (appState.dmCurve) {
+      PulsarPlotter.renderDmCurve(dmCurveContainer, appState.dmCurve, appState.trialDm);
+    }
+  }
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyTheme(btn.getAttribute('data-theme-value'), true);
+    });
+  });
+
+  if (darkMediaQuery) {
+    const onSystemChange = () => {
+      if (document.documentElement.dataset.themePref === 'system') {
+        applyTheme('system', true);
+      }
+    };
+    if (typeof darkMediaQuery.addEventListener === 'function') {
+      darkMediaQuery.addEventListener('change', onSystemChange);
+    } else if (typeof darkMediaQuery.addListener === 'function') {
+      darkMediaQuery.addListener(onSystemChange);
+    }
+  }
+
+  // Sync button pressed states with pre-paint head script
+  applyTheme(document.documentElement.dataset.themePref || 'system', false);
 
   // Header strip & metadata table
   const sheetTitle = document.getElementById('sheet-title');
