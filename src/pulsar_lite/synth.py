@@ -1,3 +1,5 @@
+"""Generador de observaciones sintéticas de púlsares dispersados. / Synthetic dispersed radio pulsar observation generator."""
+
 import numpy as np
 from pulsar_lite.core import ObservationMetadata, SearchData, FrequencyAxis, TimeAxis, PulsarModel, calculate_channel_delays
 

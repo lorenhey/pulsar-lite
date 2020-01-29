@@ -1,3 +1,5 @@
+"""Plegado por época y subintegraciones de series temporales. / Epoch folding and time-series subintegrations."""
+
 import numpy as np
 from pulsar_lite.core.models import DedispersedData, FoldResult, PulsarModel, SearchData
 

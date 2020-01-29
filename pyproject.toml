@@ -1,7 +1,7 @@
 [project]
 name = "pulsar-lite"
-version = "2.0.0"
-description = "A lightweight radio astronomy tool for pulsar inspection, cold-plasma incoherent dedispersion, epoch folding, and pulse profile extraction."
+version = "0.7.0"
+description = "Herramienta en Python para inspección de púlsares de radio, dedispersión incoherente y plegado por época. / Python tool for radio pulsar inspection, incoherent dedispersion, and epoch folding."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

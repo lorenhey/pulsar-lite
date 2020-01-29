@@ -12,6 +12,10 @@ const PulsarPlotter = (() => {
     return document.documentElement.dataset.theme === 'dark';
   }
 
+  function isEnglish() {
+    return document.documentElement.dataset.lang === 'en';
+  }
+
   function getPalette() {
     if (isDarkTheme()) {
       return {
@@ -199,7 +203,7 @@ const PulsarPlotter = (() => {
     }
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Perfil promedio plegado en dos ciclos de fase">
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="${isEnglish() ? 'Folded average pulse profile across two phase cycles' : 'Perfil promedio plegado en dos ciclos de fase'}">
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${pal.bg}"/>
         ${yTicksSvg}
         ${xTicksSvg}
@@ -213,8 +217,8 @@ const PulsarPlotter = (() => {
         <circle cx="${peakX1.toFixed(2)}" cy="${peakY.toFixed(2)}" r="3.2" fill="${pal.markerRed}" stroke="${pal.dotStroke}" stroke-width="1"/>
         <circle cx="${peakX2.toFixed(2)}" cy="${peakY.toFixed(2)}" r="3.2" fill="${pal.markerRed}" stroke="${pal.dotStroke}" stroke-width="1"/>
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${pal.axis}" stroke-width="1.1"/>
-        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Fase rotacional ϕ (2 ciclos)</text>
-        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Intensidad (u.a.)</text>
+        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">${isEnglish() ? 'Rotational phase ϕ (2 cycles)' : 'Fase rotacional ϕ (2 ciclos)'}</text>
+        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">${isEnglish() ? 'Intensity (a.u.)' : 'Intensidad (u.a.)'}</text>
       </svg>
     `;
   }
@@ -299,15 +303,15 @@ const PulsarPlotter = (() => {
     const midX = padL + plotW / 2;
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Matriz de subintegraciones tiempo frente a fase">
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="${isEnglish() ? 'Subintegrations matrix time versus phase' : 'Matriz de subintegraciones tiempo frente a fase'}">
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${pal.bg}"/>
         <image href="${dataUrl}" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" preserveAspectRatio="none" style="image-rendering: pixelated;"/>
         <line x1="${midX.toFixed(1)}" y1="${padT}" x2="${midX.toFixed(1)}" y2="${padT + plotH}" stroke="${pal.markerRed}" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7"/>
         ${xTicksSvg}
         ${yTicksSvg}
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${pal.axis}" stroke-width="1.1"/>
-        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Fase rotacional ϕ (2 ciclos)</text>
-        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Tiempo (${tUnit})</text>
+        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">${isEnglish() ? 'Rotational phase ϕ (2 cycles)' : 'Fase rotacional ϕ (2 ciclos)'}</text>
+        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">${isEnglish() ? 'Time' : 'Tiempo'} (${tUnit})</text>
       </svg>
     `;
   }
@@ -450,15 +454,15 @@ const PulsarPlotter = (() => {
     }
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Espectro dinámico frecuencia frente a tiempo">
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="${isEnglish() ? 'Dynamic spectrum frequency versus time' : 'Espectro dinámico frecuencia frente a tiempo'}">
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${pal.bg}"/>
         <image href="${dataUrl}" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" preserveAspectRatio="none" style="image-rendering: pixelated;"/>
         ${overlaySvg}
         ${xTicksSvg}
         ${yTicksSvg}
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${pal.axis}" stroke-width="1.1"/>
-        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">Tiempo (${tUnit}) — ventana inicial de ${formatTick(tMaxDisp, tMaxDisp)} ${tUnit}</text>
-        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">Frecuencia (MHz)</text>
+        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">${isEnglish() ? `Time (${tUnit}) — initial window of ${formatTick(tMaxDisp, tMaxDisp)} ${tUnit}` : `Tiempo (${tUnit}) — ventana inicial de ${formatTick(tMaxDisp, tMaxDisp)} ${tUnit}`}</text>
+        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">${isEnglish() ? 'Frequency (MHz)' : 'Frecuencia (MHz)'}</text>
       </svg>
     `;
   }
@@ -529,17 +533,17 @@ const PulsarPlotter = (() => {
     }
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Curva de ensayo relación señal a ruido frente a DM">
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="${isEnglish() ? 'Trial DM curve signal-to-noise versus DM' : 'Curva de ensayo relación señal a ruido frente a DM'}">
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${pal.bg}"/>
         ${yTicksSvg}
         ${xTicksSvg}
         <path d="${lineD}" fill="none" stroke="${pal.inkPrimary}" stroke-width="1.8"/>
         ${inRange ? `<line x1="${activeX.toFixed(2)}" y1="${padT}" x2="${activeX.toFixed(2)}" y2="${padT + plotH}" stroke="${pal.markerRed}" stroke-width="1.4" stroke-dasharray="4 3"/>` : ''}
         <circle cx="${bestX.toFixed(2)}" cy="${bestY.toFixed(2)}" r="3.5" fill="${pal.bg}" stroke="${pal.inkPrimary}" stroke-width="1.8"/>
-        <text x="${bestLabelX.toFixed(1)}" y="${bestLabelY.toFixed(1)}" fill="${pal.inkPrimary}" font-size="10" font-family='${FONT_MONO}' font-weight="bold" text-anchor="middle">máx ${bestDm.toFixed(2)} (${bestSnr.toFixed(1)}σ)</text>
+        <text x="${bestLabelX.toFixed(1)}" y="${bestLabelY.toFixed(1)}" fill="${pal.inkPrimary}" font-size="10" font-family='${FONT_MONO}' font-weight="bold" text-anchor="middle">${isEnglish() ? 'max' : 'máx'} ${bestDm.toFixed(2)} (${bestSnr.toFixed(1)}σ)</text>
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${pal.axis}" stroke-width="1.1"/>
-        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">DM de ensayo (pc cm⁻³)</text>
-        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">S/N pico (σ)</text>
+        <text x="${padL + plotW / 2}" y="${height - 7}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle">${isEnglish() ? 'Trial DM (pc cm⁻³)' : 'DM de ensayo (pc cm⁻³)'}</text>
+        <text x="15" y="${padT + plotH / 2}" fill="${pal.axis}" font-size="11" font-family='${FONT_MONO}' text-anchor="middle" transform="rotate(-90 15 ${padT + plotH / 2})">${isEnglish() ? 'Peak S/N (σ)' : 'S/N pico (σ)'}</text>
       </svg>
     `;
   }

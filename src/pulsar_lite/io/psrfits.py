@@ -1,3 +1,5 @@
+"""Lector de archivos PSRFITS en modo búsqueda. / Search-mode PSRFITS reader."""
+
 from astropy.io import fits
 import numpy as np
 from pulsar_lite.core.models import ObservationMetadata, SearchData, FrequencyAxis, TimeAxis

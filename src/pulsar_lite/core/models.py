@@ -1,3 +1,5 @@
+"""Modelos de datos para observaciones, parámetros y perfiles plegados. / Data models for observations, pulsar parameters, and folded profiles."""
+
 from dataclasses import dataclass
 from typing import Optional, List, Dict, Any, Tuple
 import numpy as np

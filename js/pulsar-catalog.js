@@ -1,5 +1,5 @@
 /**
- * pulsar-lite — Reference catalog of canonical radio pulsars.
+ * pulsar-lite — Catálogo de referencia de púlsares de radio canónicos / Reference catalog of canonical radio pulsars.
  * Spin periods, dispersion measures, and distances follow standard rounded
  * values from the ATNF Pulsar Catalogue (Manchester et al. 2005).
  * Observing bands and sample intervals are chosen so that the cold-plasma
@@ -24,8 +24,10 @@ const PulsarCatalog = (() => {
       snrPerSample: 0.58,
       interpulse: null,
       type: 'Normal aislado',
+      typeEn: 'Isolated normal',
       bandLabel: '432–369 MHz (P)',
-      notes: 'Púlsar muy brillante del hemisferio norte (1968), referencia clásica para verificación instrumental.'
+      notes: 'Púlsar muy brillante del hemisferio norte (1968), referencia clásica para verificación instrumental.',
+      notesEn: 'Very bright northern-sky pulsar (1968), classic benchmark for instrumental verification.'
     },
     {
       id: 'vela',
@@ -43,8 +45,10 @@ const PulsarCatalog = (() => {
       snrPerSample: 0.52,
       interpulse: null,
       type: 'Joven (SNR Vela)',
+      typeEn: 'Young (Vela SNR)',
       bandLabel: '1480–1228 MHz (L)',
-      notes: 'Púlsar joven en el remanente de supernova de Vela, conocido por sus glitches rotacionales.'
+      notes: 'Púlsar joven en el remanente de supernova de Vela, conocido por sus glitches rotacionales.',
+      notesEn: 'Young pulsar in the Vela supernova remnant, well known for its rotational glitches.'
     },
     {
       id: 'crab',
@@ -66,8 +70,10 @@ const PulsarCatalog = (() => {
         widthPhase: 0.024
       },
       type: 'Joven (SN 1054)',
+      typeEn: 'Young (SN 1054)',
       bandLabel: '1500–1248 MHz (L)',
-      notes: 'Motor central de la Nebulosa del Cangrejo; presenta pulso principal e interpulso separado ~0.405 ciclos.'
+      notes: 'Motor central de la Nebulosa del Cangrejo; presenta pulso principal e interpulso separado ~0.405 ciclos.',
+      notesEn: 'Central engine of the Crab Nebula; shows main pulse and interpulse separated by ~0.405 cycles.'
     },
     {
       id: 'b1937',
@@ -89,8 +95,10 @@ const PulsarCatalog = (() => {
         widthPhase: 0.026
       },
       type: 'Milisegundo aislado',
+      typeEn: 'Isolated millisecond',
       bandLabel: '2200–2074 MHz (S)',
-      notes: 'Primer púlsar de milisegundo descubierto (Backer et al. 1982); muestra pulso principal e interpulso.'
+      notes: 'Primer púlsar de milisegundo descubierto (Backer et al. 1982); muestra pulso principal e interpulso.',
+      notesEn: 'First millisecond pulsar discovered (Backer et al. 1982); exhibits main pulse and interpulse.'
     },
     {
       id: 'j0437',
@@ -108,8 +116,10 @@ const PulsarCatalog = (() => {
       snrPerSample: 0.48,
       interpulse: null,
       type: 'Milisegundo binario',
+      typeEn: 'Binary millisecond',
       bandLabel: '750–624 MHz (UHF)',
-      notes: 'Púlsar de milisegundo más cercano y brillante del cielo austral, de muy baja dispersión.'
+      notes: 'Púlsar de milisegundo más cercano y brillante del cielo austral, de muy baja dispersión.',
+      notesEn: 'Nearest and brightest southern-sky millisecond pulsar, with very low dispersion measure.'
     },
     {
       id: 'b0950',
@@ -127,8 +137,10 @@ const PulsarCatalog = (() => {
       snrPerSample: 0.54,
       interpulse: null,
       type: 'Normal cercano',
+      typeEn: 'Nearby normal',
       bandLabel: '180–148.5 MHz (VHF)',
-      notes: 'Baja medida de dispersión en la burbuja local; detectable en bandas métricas y VHF.'
+      notes: 'Baja medida de dispersión en la burbuja local; detectable en bandas métricas y VHF.',
+      notesEn: 'Low dispersion measure in the local bubble; detectable at metric and VHF bands.'
     }
   ];
 

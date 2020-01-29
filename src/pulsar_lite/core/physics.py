@@ -1,3 +1,5 @@
+"""Física de dispersión en plasma frío interestelar. / Cold interstellar plasma dispersion physics."""
+
 import numpy as np
 
 # DISPERSION CONSTANT (k_DM)

@@ -1,3 +1,5 @@
+"""Lector de archivos SIGPROC filterbank (.fil) con mapeo en memoria. / Memory-mapped SIGPROC filterbank (.fil) reader."""
+
 import struct
 import numpy as np
 from pathlib import Path

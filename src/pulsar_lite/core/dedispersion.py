@@ -1,3 +1,5 @@
+"""Dedispersión incoherente por desplazamiento de muestras. / Incoherent dedispersion by sample shifting."""
+
 import numpy as np
 from typing import Tuple, Optional
 from pulsar_lite.core.models import SearchData, DedispersedData, TimeAxis

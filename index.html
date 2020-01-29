@@ -4,18 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>pulsar-lite — Dedispersión incoherente y plegado por época</title>
-  <meta name="description" content="Laboratorio ligero de radioastronomía para inspeccionar espectros dinámicos, dedispersar incoherentemente y plegar perfiles de púlsares.">
+  <meta name="description" content="Laboratorio ligero de radioastronomía para inspeccionar espectros dinámicos, dedispersar incoherentemente y plegar perfiles de púlsares. / Lightweight radio astronomy lab for inspecting dynamic spectra, incoherent dedispersion, and pulsar epoch folding.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Cpath d='M2 23 L10 23 L13 19 L16 6 L19 19 L22 23 L30 23' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>
     (function () {
       var pref = 'system';
+      var lang = 'es';
       try {
         var saved = localStorage.getItem('pulsar-lite-theme');
         if (saved === 'light' || saved === 'dark' || saved === 'system') pref = saved;
+        var savedLang = localStorage.getItem('pulsar-lite-lang');
+        if (savedLang === 'es' || savedLang === 'en') lang = savedLang;
       } catch (e) {}
       var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.themePref = pref;
       document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
     })();
   </script>
   <link rel="stylesheet" href="css/style.css">
@@ -25,21 +30,25 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-block">
-        <h1>pulsar-lite</h1><span class="brand-version">v2.0.0</span>
-        <p class="brand-subtitle">Inspección de espectros dinámicos, dedispersión incoherente y plegado por época para púlsares de radio.</p>
+        <h1>pulsar-lite</h1><span class="brand-version">v0.7.0</span>
+        <p class="brand-subtitle" data-i18n="brandSubtitle">Inspección de espectros dinámicos, dedispersión incoherente y plegado por época para púlsares de radio.</p>
       </div>
       <div class="header-right">
-        <nav class="site-nav" aria-label="Navegación principal">
-          <a href="#banco">Banco de plegado</a>
-          <a href="#catalogo">Catálogo de referencia</a>
-          <a href="#fisica">Referencia física</a>
-          <a href="#cli">Python y CLI</a>
-          <a href="https://github.com/lorenhey/pulsar-lite" target="_blank" rel="noopener noreferrer">Repositorio</a>
+        <nav class="site-nav" aria-label="Navegación principal" data-i18n-aria="navAria">
+          <a href="#banco" data-i18n="navWorkbench">Banco de plegado</a>
+          <a href="#catalogo" data-i18n="navCatalog">Catálogo de referencia</a>
+          <a href="#fisica" data-i18n="navPhysics">Referencia física</a>
+          <a href="#cli" data-i18n="navCli">Python y CLI</a>
+          <a href="https://github.com/lorenhey/pulsar-lite" target="_blank" rel="noopener noreferrer" data-i18n="navRepo">Repositorio</a>
         </nav>
-        <div class="theme-switch" role="group" aria-label="Tema visual">
-          <button type="button" class="theme-btn" data-theme-value="system" aria-pressed="true">Sistema</button>
-          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false">Oscuro</button>
-          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false">Claro</button>
+        <div class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn" data-lang-value="es" aria-pressed="true">ES</button>
+          <button type="button" class="lang-btn" data-lang-value="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="theme-switch" role="group" aria-label="Tema visual" data-i18n-aria="themeAria">
+          <button type="button" class="theme-btn" data-theme-value="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
         </div>
       </div>
     </div>
@@ -50,57 +59,57 @@
     <!-- ======================================================
          SECCIÓN 1: BANCO DE DEDISPERSIÓN Y PLEGADO
          ====================================================== -->
-    <section id="banco" aria-label="Banco de dedispersión y plegado">
+    <section id="banco" aria-label="Banco de dedispersión y plegado" data-i18n-aria="workbenchAria">
       <div class="workbench-layout">
 
         <!-- Columna izquierda: controles y tabla diagnóstica -->
         <aside class="control-rail">
           <fieldset>
-            <legend>1. Observación</legend>
+            <legend data-i18n="sec1Legend">1. Observación</legend>
 
             <div class="field-group">
-              <label for="pulsar-select" class="field-label">Púlsar canónico (datos sintéticos)</label>
+              <label for="pulsar-select" class="field-label" data-i18n="labelPulsar">Púlsar canónico (datos sintéticos)</label>
               <select id="pulsar-select"></select>
             </div>
 
             <div class="field-group">
-              <label for="fil-file-input" class="field-label">O abrir archivo SIGPROC (.fil)</label>
+              <label for="fil-file-input" class="field-label" data-i18n="labelFil">O abrir archivo SIGPROC (.fil)</label>
               <input type="file" id="fil-file-input" accept=".fil">
-              <p class="field-hint">Lectura local en el navegador (8, 16 o 32 bits). No se sube ningún archivo a servidores externos.</p>
+              <p class="field-hint" data-i18n="hintFil">Lectura local en el navegador (8, 16 o 32 bits). No se sube ningún archivo a servidores externos.</p>
             </div>
 
-            <p id="source-status" class="status-line">Cargando observación de referencia...</p>
+            <p id="source-status" class="status-line" data-i18n="statusLoading">Cargando observación de referencia...</p>
           </fieldset>
 
           <fieldset>
-            <legend>2. Parámetros de ensayo</legend>
+            <legend data-i18n="sec2Legend">2. Parámetros de ensayo</legend>
 
             <div class="field-group">
               <div class="field-label-row">
-                <label for="slider-dm">DM de ensayo</label>
+                <label for="slider-dm" data-i18n="labelTrialDm">DM de ensayo</label>
                 <span id="label-dm-val" class="live-val">26.764 pc cm⁻³</span>
               </div>
               <input type="range" id="slider-dm">
               <div class="inline-num-row">
-                <label for="input-dm-num">Valor exacto (pc cm⁻³)</label>
+                <label for="input-dm-num" data-i18n="labelExactDm">Valor exacto (pc cm⁻³)</label>
                 <input type="number" id="input-dm-num" step="0.01" min="0">
               </div>
             </div>
 
             <div class="field-group">
               <div class="field-label-row">
-                <label for="slider-period-offset">Período</label>
+                <label for="slider-period-offset" data-i18n="labelPeriod">Período</label>
                 <span id="label-period-val" class="live-val">714.5200 ms</span>
               </div>
               <input type="range" id="slider-period-offset">
               <div class="inline-num-row">
-                <label for="input-period-num">Valor exacto (ms)</label>
+                <label for="input-period-num" data-i18n="labelExactPeriod">Valor exacto (ms)</label>
                 <input type="number" id="input-period-num" step="0.001" min="0.05">
               </div>
             </div>
 
             <div class="field-group">
-              <label for="bins-select" class="field-label">Canales de fase (bins)</label>
+              <label for="bins-select" class="field-label" data-i18n="labelBins">Canales de fase (bins)</label>
               <select id="bins-select">
                 <option value="32">32 bins</option>
                 <option value="64" selected>64 bins</option>
@@ -110,38 +119,38 @@
             </div>
 
             <div class="field-group">
-              <span class="field-label">Espectro dinámico</span>
+              <span class="field-label" data-i18n="labelDynSpec">Espectro dinámico</span>
               <div class="radio-row">
-                <label><input type="radio" name="dyn-mode" value="raw" checked> Crudo (con curva ν⁻²)</label>
-                <label><input type="radio" name="dyn-mode" value="dedispersed"> Dedispersado al DM actual</label>
+                <label><input type="radio" name="dyn-mode" value="raw" checked> <span data-i18n="radioRaw">Crudo (con curva ν⁻²)</span></label>
+                <label><input type="radio" name="dyn-mode" value="dedispersed"> <span data-i18n="radioDedisp">Dedispersado al DM actual</span></label>
               </div>
             </div>
 
             <div class="action-grid">
-              <button type="button" id="btn-dm-search" class="btn-primary">Barrido de DM</button>
-              <button type="button" id="btn-reset-params">Nominales</button>
-              <button type="button" id="btn-export-json">Exportar JSON</button>
-              <button type="button" id="btn-print">Imprimir hoja</button>
+              <button type="button" id="btn-dm-search" class="btn-primary" data-i18n="btnDmSearch">Barrido de DM</button>
+              <button type="button" id="btn-reset-params" data-i18n="btnReset">Nominales</button>
+              <button type="button" id="btn-export-json" data-i18n="btnExport">Exportar JSON</button>
+              <button type="button" id="btn-print" data-i18n="btnPrint">Imprimir hoja</button>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>3. Diagnóstico de sesión</legend>
+            <legend data-i18n="sec3Legend">3. Diagnóstico de sesión</legend>
             <table class="meta-table">
               <tbody>
-                <tr><th>Fuente</th><td id="meta-source">—</td></tr>
-                <tr><th>Formato</th><td id="meta-format">—</td></tr>
-                <tr><th>Banda</th><td id="meta-band">—</td></tr>
-                <tr><th>Orden freq.</th><td id="meta-freq-order">—</td></tr>
-                <tr><th>Duración</th><td id="meta-duration">—</td></tr>
-                <tr><th>Muestreo</th><td id="meta-tsamp">—</td></tr>
-                <tr><th>Retardo Δt</th><td id="meta-band-delay">—</td></tr>
-                <tr><th>Smearing ch.</th><td id="meta-smear">—</td></tr>
-                <tr class="meta-emphasis"><th>S/N pico</th><td id="meta-snr">—</td></tr>
-                <tr><th>χ² reducido</th><td id="meta-chi2">—</td></tr>
-                <tr><th>Ancho W50</th><td id="meta-w50">—</td></tr>
-                <tr><th>Fase pico</th><td id="meta-peak-phase">—</td></tr>
-                <tr><th>Pico DM</th><td id="meta-dm-best">—</td></tr>
+                <tr><th data-i18n="metaSource">Fuente</th><td id="meta-source">—</td></tr>
+                <tr><th data-i18n="metaFormat">Formato</th><td id="meta-format">—</td></tr>
+                <tr><th data-i18n="metaBand">Banda</th><td id="meta-band">—</td></tr>
+                <tr><th data-i18n="metaFreqOrder">Orden freq.</th><td id="meta-freq-order">—</td></tr>
+                <tr><th data-i18n="metaDuration">Duración</th><td id="meta-duration">—</td></tr>
+                <tr><th data-i18n="metaTsamp">Muestreo</th><td id="meta-tsamp">—</td></tr>
+                <tr><th data-i18n="metaBandDelay">Retardo Δt</th><td id="meta-band-delay">—</td></tr>
+                <tr><th data-i18n="metaSmear">Smearing ch.</th><td id="meta-smear">—</td></tr>
+                <tr class="meta-emphasis"><th data-i18n="metaSnr">S/N pico</th><td id="meta-snr">—</td></tr>
+                <tr><th data-i18n="metaChi2">χ² reducido</th><td id="meta-chi2">—</td></tr>
+                <tr><th data-i18n="metaW50">Ancho W50</th><td id="meta-w50">—</td></tr>
+                <tr><th data-i18n="metaPeakPhase">Fase pico</th><td id="meta-peak-phase">—</td></tr>
+                <tr><th data-i18n="metaDmBest">Pico DM</th><td id="meta-dm-best">—</td></tr>
               </tbody>
             </table>
             <p id="diag-note" class="diag-note"></p>
@@ -152,50 +161,50 @@
         <div class="sheet-area">
           <div class="sheet-header">
             <h2 id="sheet-title">PSR B0329+54</h2>
-            <p id="sheet-subline" class="sheet-subline">Cargando metadatos...</p>
+            <p id="sheet-subline" class="sheet-subline" data-i18n="sheetLoading">Cargando metadatos...</p>
           </div>
 
           <div class="plots-grid">
             <figure class="figure-panel">
               <div class="figure-head">
-                <span class="figure-title">Fig. 1 — Perfil promedio plegado</span>
+                <span class="figure-title" data-i18n="fig1Title">Fig. 1 — Perfil promedio plegado</span>
                 <span id="fig-prof-tag" class="figure-tag">64 bins</span>
               </div>
               <div id="folded-profile-container"></div>
-              <figcaption class="figure-caption">
+              <figcaption class="figure-caption" data-i18n="fig1Caption">
                 Dos ciclos completos de fase rotacional [0, 2]. La línea punteada marca la línea de base fuera de pulso y el segmento marcado el ancho a mitad de altura (W50).
               </figcaption>
             </figure>
 
             <figure class="figure-panel">
               <div class="figure-head">
-                <span class="figure-title">Fig. 2 — Subintegraciones</span>
+                <span class="figure-title" data-i18n="fig2Title">Fig. 2 — Subintegraciones</span>
                 <span id="fig-sub-tag" class="figure-tag">Tiempo vs. fase</span>
               </div>
               <div id="subintegrations-container"></div>
-              <figcaption class="figure-caption">
+              <figcaption class="figure-caption" data-i18n="fig2Caption">
                 Un período correcto mantiene el pulso en una banda vertical; un desvío ΔP inclina la traza con pendiente dϕ/dt = −ΔP / P₀².
               </figcaption>
             </figure>
 
             <figure class="figure-panel">
               <div class="figure-head">
-                <span class="figure-title">Fig. 3 — Espectro dinámico</span>
+                <span class="figure-title" data-i18n="fig3Title">Fig. 3 — Espectro dinámico</span>
                 <span id="fig-dyn-tag" class="figure-tag">Crudo</span>
               </div>
               <div id="dynamic-spectrum-container"></div>
-              <figcaption class="figure-caption">
+              <figcaption class="figure-caption" data-i18n="fig3Caption">
                 Escala monocroma de intensidad (mayor contraste = mayor potencia). Alterná a «Dedispersado al DM actual» para comprobar cómo desaparece la curvatura dispersiva ν⁻².
               </figcaption>
             </figure>
 
             <figure class="figure-panel">
               <div class="figure-head">
-                <span class="figure-title">Fig. 4 — Ensayo de DM</span>
+                <span class="figure-title" data-i18n="fig4Title">Fig. 4 — Ensayo de DM</span>
                 <span id="fig-dm-tag" class="figure-tag">31 ensayos</span>
               </div>
               <div id="dm-curve-container"></div>
-              <figcaption class="figure-caption">
+              <figcaption class="figure-caption" data-i18n="fig4Caption">
                 Relación señal-ruido del perfil plegado frente a distintos valores de DM local. La recta roja discontinua indica el DM aplicado actualmente.
               </figcaption>
             </figure>
@@ -209,8 +218,8 @@
          SECCIÓN 2: CATÁLOGO DE PÚLSARES DE REFERENCIA
          ====================================================== -->
     <section id="catalogo" class="section-block">
-      <h2>Catálogo de púlsares de referencia</h2>
-      <p class="section-intro">
+      <h2 data-i18n="catHeading">Catálogo de púlsares de referencia</h2>
+      <p class="section-intro" data-i18n="catIntro">
         Seis púlsares conocidos de referencia para pruebas de dedispersión incoherente y plegado. Cada fila indica el período rotacional nominal, la medida de dispersión y la banda de observación empleada en la simulación local.
       </p>
 
@@ -218,21 +227,21 @@
         <table class="catalog-table">
           <thead>
             <tr>
-              <th>Púlsar</th>
-              <th>Clase</th>
+              <th data-i18n="catColPulsar">Púlsar</th>
+              <th data-i18n="catColClass">Clase</th>
               <th class="num">P₀ (ms)</th>
               <th class="num">ν₀ (Hz)</th>
               <th class="num">DM (pc cm⁻³)</th>
-              <th class="num">Dist. (kpc)</th>
-              <th>Banda sintética</th>
-              <th>Notas</th>
-              <th>Acción</th>
+              <th class="num" data-i18n="catColDist">Dist. (kpc)</th>
+              <th data-i18n="catColBand">Banda sintética</th>
+              <th data-i18n="catColNotes">Notas</th>
+              <th data-i18n="catColAction">Acción</th>
             </tr>
           </thead>
           <tbody id="catalog-tbody"></tbody>
         </table>
       </div>
-      <p class="table-footnote">
+      <p class="table-footnote" data-i18n="catFootnote">
         Parámetros nominales redondeados a partir del catálogo público ATNF Pulsar Catalogue (Manchester et al., 2005, AJ 129, 1993).
       </p>
     </section>
@@ -241,10 +250,10 @@
          SECCIÓN 3: REFERENCIA FÍSICA Y CONVENCIONES
          ====================================================== -->
     <section id="fisica" class="section-block">
-      <h2>Referencia física y convenciones implementadas</h2>
+      <h2 data-i18n="physHeading">Referencia física y convenciones implementadas</h2>
       <div class="prose-column">
-        <h3>1. Retardo dispersivo en plasma frío interestelar</h3>
-        <p>
+        <h3 data-i18n="physH1">1. Retardo dispersivo en plasma frío interestelar</h3>
+        <p data-i18n-html="physP1">
           Una onda de radio de frecuencia ν que atraviesa el plasma frío del medio interestelar viaja con velocidad de grupo v<sub>g</sub> &lt; c. La integral de la densidad electrónica libre a lo largo de la línea de visión define la medida de dispersión DM = ∫ n<sub>e</sub> dl (en pc cm⁻³). El retardo temporal de la frecuencia ν respecto de una referencia ν<sub>ref</sub> es:
         </p>
         <div class="eq-block">
@@ -253,7 +262,7 @@
           </span>
           <span class="eq-num">(1)</span>
         </div>
-        <p>
+        <p data-i18n-html="physP2">
           Tanto el núcleo Python (<code>src/pulsar_lite/core/physics.py</code>) como esta interfaz web adoptan explícitamente la convención estándar de cronometría de púlsares (Lorimer &amp; Kramer; TEMPO / TEMPO2 / PRESTO):
         </p>
         <div class="eq-block">
@@ -263,8 +272,8 @@
           <span class="eq-num">(2)</span>
         </div>
 
-        <h3>2. Dedispersión incoherente y smearing intracanal</h3>
-        <p>
+        <h3 data-i18n="physH2">2. Dedispersión incoherente y smearing intracanal</h3>
+        <p data-i18n-html="physP3">
           Para datos detectados y canalizados (<em>search mode</em> en SIGPROC o PSRFITS), <code>pulsar-lite</code> aplica exclusivamente <strong>dedispersión incoherente</strong>: desplaza cada canal de frecuencia en un número entero de muestras y promedia los canales válidos (ignorando bordes sin cobertura mediante <code>NaN</code>). Esto no equivale a dedispersión coherente sobre voltajes complejos en banda base. Dentro de cada canal de ancho |Δν<sub>ch</sub>| permanece un ensanchamiento instrumental irreductible:
         </p>
         <div class="eq-block">
@@ -274,8 +283,8 @@
           <span class="eq-num">(3)</span>
         </div>
 
-        <h3>3. Plegado por época y deriva en subintegraciones</h3>
-        <p>
+        <h3 data-i18n="physH3">3. Plegado por época y deriva en subintegraciones</h3>
+        <p data-i18n-html="physP4">
           Dada la serie temporal dedispersada y un período topocéntrico P, cada muestra en tiempo absoluto t se asigna a la fase ϕ(t) = ((t − t₀) / P) mod 1. Al dividir la observación en subintegraciones sucesivas conservando el origen temporal t₀, un error de período ΔP = P − P₀ introduce una deriva lineal de fase observable como una banda diagonal en la Fig. 2:
         </p>
         <div class="eq-block">
@@ -291,14 +300,14 @@
          SECCIÓN 4: PAQUETE PYTHON, CLI Y ALCANCE
          ====================================================== -->
     <section id="cli" class="section-block">
-      <h2>Paquete Python, CLI y aplicación de escritorio</h2>
-      <p class="section-intro">
+      <h2 data-i18n="cliHeading">Paquete Python, CLI y aplicación de escritorio</h2>
+      <p class="section-intro" data-i18n-html="cliIntro">
         El repositorio incluye la biblioteca <code>pulsar_lite</code>, una CLI con <code>typer</code> para operar sobre archivos SIGPROC <code>.fil</code> y PSRFITS (modo búsqueda) y una interfaz de escritorio en PySide6 / PyQtGraph.
       </p>
 
       <div class="cli-grid">
         <div>
-          <pre class="code-block"># Instalación local (núcleo CLI + API Python)
+          <pre class="code-block" id="cli-code-block"># Instalación local (núcleo CLI + API Python)
 git clone https://github.com/lorenhey/pulsar-lite.git
 cd pulsar-lite
 pip install -e .
@@ -319,26 +328,26 @@ pulsar-lite gui</pre>
           <table class="scope-table">
             <thead>
               <tr>
-                <th>Herramienta</th>
-                <th>Propósito principal</th>
+                <th data-i18n="scopeColTool">Herramienta</th>
+                <th data-i18n="scopeColPurpose">Propósito principal</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>pulsar-lite</strong></td>
-                <td>Inspección rápida, docencia, verificación visual de púlsares conocidos y ajuste local de DM y período.</td>
+                <td data-i18n="scopePulsarLite">Inspección rápida, docencia, verificación visual de púlsares conocidos y ajuste local de DM y período.</td>
               </tr>
               <tr>
                 <td><strong>PRESTO</strong></td>
-                <td>Búsquedas ciegas a escala de survey, FFT masivas, búsquedas de aceleración/jerk y bancos extensos de DM.</td>
+                <td data-i18n="scopePresto">Búsquedas ciegas a escala de survey, FFT masivas, búsquedas de aceleración/jerk y bancos extensos de DM.</td>
               </tr>
               <tr>
                 <td><strong>DSPSR / PSRCHIVE</strong></td>
-                <td>Dedispersión coherente sobre voltajes crudos en banda base, polarimetría completa y archivado masivo.</td>
+                <td data-i18n="scopeDspsr">Dedispersión coherente sobre voltajes crudos en banda base, polarimetría completa y archivado masivo.</td>
               </tr>
               <tr>
                 <td><strong>PINT / TEMPO2</strong></td>
-                <td>Cronometría relativista de alta precisión (TOAs, efemérides baricéntricas y modelos binarios).</td>
+                <td data-i18n="scopePint">Cronometría relativista de alta precisión (TOAs, efemérides baricéntricas y modelos binarios).</td>
               </tr>
             </tbody>
           </table>
@@ -351,12 +360,12 @@ pulsar-lite gui</pre>
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <p>
+        <p data-i18n-html="footerLicense1">
           <strong>pulsar-lite</strong> — Dedicado al dominio público bajo
           <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal (Public Domain Dedication)</a>
           (<a href="https://github.com/lorenhey/pulsar-lite/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>).
         </p>
-        <p>
+        <p data-i18n-html="footerLicense2">
           La dedicación CC0 1.0 aplica íntegramente a la obra original de este repositorio (código Python, pruebas, documentación y aplicación web estática sin activos de terceros). Las dependencias externas declaradas en <code>pyproject.toml</code> conservan sus respectivas licencias originales.
         </p>
       </div>

@@ -1,10 +1,215 @@
 /**
- * pulsar-lite — Main Web Application Controller
+ * pulsar-lite — Controlador principal de la aplicación web / Main Web Application Controller
  * Coordinates canonical synthetic observations, local SIGPROC .fil uploads,
- * incoherent dedispersion, epoch folding, subintegrations, DM sweep, and JSON export.
+ * incoherent dedispersion, epoch folding, subintegrations, DM sweep, JSON export,
+ * and offline ES / EN language switching.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const I18N = {
+    es: {
+      pageTitle: 'pulsar-lite — Dedispersión incoherente y plegado por época',
+      brandSubtitle: 'Inspección de espectros dinámicos, dedispersión incoherente y plegado por época para púlsares de radio.',
+      navAria: 'Navegación principal',
+      navWorkbench: 'Banco de plegado',
+      navCatalog: 'Catálogo de referencia',
+      navPhysics: 'Referencia física',
+      navCli: 'Python y CLI',
+      navRepo: 'Repositorio',
+      themeAria: 'Tema visual',
+      themeSystem: 'Sistema',
+      themeDark: 'Oscuro',
+      themeLight: 'Claro',
+      workbenchAria: 'Banco de dedispersión y plegado',
+      sec1Legend: '1. Observación',
+      labelPulsar: 'Púlsar canónico (datos sintéticos)',
+      labelFil: 'O abrir archivo SIGPROC (.fil)',
+      hintFil: 'Lectura local en el navegador (8, 16 o 32 bits). No se sube ningún archivo a servidores externos.',
+      statusLoading: 'Cargando observación de referencia...',
+      sec2Legend: '2. Parámetros de ensayo',
+      labelTrialDm: 'DM de ensayo',
+      labelExactDm: 'Valor exacto (pc cm⁻³)',
+      labelPeriod: 'Período',
+      labelExactPeriod: 'Valor exacto (ms)',
+      labelBins: 'Canales de fase (bins)',
+      labelDynSpec: 'Espectro dinámico',
+      radioRaw: 'Crudo (con curva ν⁻²)',
+      radioDedisp: 'Dedispersado al DM actual',
+      btnDmSearch: 'Barrido de DM',
+      btnReset: 'Nominales',
+      btnExport: 'Exportar JSON',
+      btnPrint: 'Imprimir hoja',
+      sec3Legend: '3. Diagnóstico de sesión',
+      metaSource: 'Fuente',
+      metaFormat: 'Formato',
+      metaBand: 'Banda',
+      metaFreqOrder: 'Orden freq.',
+      metaDuration: 'Duración',
+      metaTsamp: 'Muestreo',
+      metaBandDelay: 'Retardo Δt',
+      metaSmear: 'Smearing ch.',
+      metaSnr: 'S/N pico',
+      metaChi2: 'χ² reducido',
+      metaW50: 'Ancho W50',
+      metaPeakPhase: 'Fase pico',
+      metaDmBest: 'Pico DM',
+      sheetLoading: 'Cargando metadatos...',
+      fig1Title: 'Fig. 1 — Perfil promedio plegado',
+      fig1Caption: 'Dos ciclos completos de fase rotacional [0, 2]. La línea punteada marca la línea de base fuera de pulso y el segmento marcado el ancho a mitad de altura (W50).',
+      fig2Title: 'Fig. 2 — Subintegraciones',
+      fig2Caption: 'Un período correcto mantiene el pulso en una banda vertical; un desvío ΔP inclina la traza con pendiente dϕ/dt = −ΔP / P₀².',
+      fig3Title: 'Fig. 3 — Espectro dinámico',
+      fig3Caption: 'Escala monocroma de intensidad (mayor contraste = mayor potencia). Alterná a «Dedispersado al DM actual» para comprobar cómo desaparece la curvatura dispersiva ν⁻².',
+      fig4Title: 'Fig. 4 — Ensayo de DM',
+      fig4Caption: 'Relación señal-ruido del perfil plegado frente a distintos valores de DM local. La recta roja discontinua indica el DM aplicado actualmente.',
+      catHeading: 'Catálogo de púlsares de referencia',
+      catIntro: 'Seis púlsares conocidos de referencia para pruebas de dedispersión incoherente y plegado. Cada fila indica el período rotacional nominal, la medida de dispersión y la banda de observación empleada en la simulación local.',
+      catColPulsar: 'Púlsar',
+      catColClass: 'Clase',
+      catColDist: 'Dist. (kpc)',
+      catColBand: 'Banda sintética',
+      catColNotes: 'Notas',
+      catColAction: 'Acción',
+      catLoadBtn: 'Cargar',
+      catFootnote: 'Parámetros nominales redondeados a partir del catálogo público ATNF Pulsar Catalogue (Manchester et al., 2005, AJ 129, 1993).',
+      physHeading: 'Referencia física y convenciones implementadas',
+      physH1: '1. Retardo dispersivo en plasma frío interestelar',
+      physP1: 'Una onda de radio de frecuencia ν que atraviesa el plasma frío del medio interestelar viaja con velocidad de grupo v<sub>g</sub> &lt; c. La integral de la densidad electrónica libre a lo largo de la línea de visión define la medida de dispersión DM = ∫ n<sub>e</sub> dl (en pc cm⁻³). El retardo temporal de la frecuencia ν respecto de una referencia ν<sub>ref</sub> es:',
+      physP2: 'Tanto el núcleo Python (<code>src/pulsar_lite/core/physics.py</code>) como esta interfaz web adoptan explícitamente la convención estándar de cronometría de púlsares (Lorimer &amp; Kramer; TEMPO / TEMPO2 / PRESTO):',
+      physH2: '2. Dedispersión incoherente y smearing intracanal',
+      physP3: 'Para datos detectados y canalizados (<em>search mode</em> en SIGPROC o PSRFITS), <code>pulsar-lite</code> aplica exclusivamente <strong>dedispersión incoherente</strong>: desplaza cada canal de frecuencia en un número entero de muestras y promedia los canales válidos (ignorando bordes sin cobertura mediante <code>NaN</code>). Esto no equivale a dedispersión coherente sobre voltajes complejos en banda base. Dentro de cada canal de ancho |Δν<sub>ch</sub>| permanece un ensanchamiento instrumental irreductible:',
+      physH3: '3. Plegado por época y deriva en subintegraciones',
+      physP4: 'Dada la serie temporal dedispersada y un período topocéntrico P, cada muestra en tiempo absoluto t se asigna a la fase ϕ(t) = ((t − t₀) / P) mod 1. Al dividir la observación en subintegraciones sucesivas conservando el origen temporal t₀, un error de período ΔP = P − P₀ introduce una deriva lineal de fase observable como una banda diagonal en la Fig. 2:',
+      cliHeading: 'Paquete Python, CLI y aplicación de escritorio',
+      cliIntro: 'El repositorio incluye la biblioteca <code>pulsar_lite</code>, una CLI con <code>typer</code> para operar sobre archivos SIGPROC <code>.fil</code> y PSRFITS (modo búsqueda) y una interfaz de escritorio en PySide6 / PyQtGraph.',
+      cliCode: `# Instalación local (núcleo CLI + API Python)
+git clone https://github.com/lorenhey/pulsar-lite.git
+cd pulsar-lite
+pip install -e .
+
+# Opcional: interfaz de escritorio PySide6 / PyQtGraph
+pip install -e ".[gui]"
+
+# Comandos reales de la CLI
+pulsar-lite demo
+pulsar-lite inspect observacion.fil
+pulsar-lite dedisperse observacion.fil 26.764
+pulsar-lite fold observacion.fil 26.764 0.71452 --bins 64
+pulsar-lite report observacion.fil 26.764 0.71452
+pulsar-lite gui`,
+      scopeColTool: 'Herramienta',
+      scopeColPurpose: 'Propósito principal',
+      scopePulsarLite: 'Inspección rápida, docencia, verificación visual de púlsares conocidos y ajuste local de DM y período.',
+      scopePresto: 'Búsquedas ciegas a escala de survey, FFT masivas, búsquedas de aceleración/jerk y bancos extensos de DM.',
+      scopeDspsr: 'Dedispersión coherente sobre voltajes crudos en banda base, polarimetría completa y archivado masivo.',
+      scopePint: 'Cronometría relativista de alta precisión (TOAs, efemérides baricéntricas y modelos binarios).',
+      footerLicense1: '<strong>pulsar-lite</strong> — Dedicado al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal (Public Domain Dedication)</a> (<a href="https://github.com/lorenhey/pulsar-lite/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>).',
+      footerLicense2: 'La dedicación CC0 1.0 aplica íntegramente a la obra original de este repositorio (código Python, pruebas, documentación y aplicación web estática sin activos de terceros). Las dependencias externas declaradas en <code>pyproject.toml</code> conservan sus respectivas licencias originales.'
+    },
+    en: {
+      pageTitle: 'pulsar-lite — Incoherent dedispersion and epoch folding',
+      brandSubtitle: 'Dynamic spectrum inspection, incoherent dedispersion, and epoch folding for radio pulsars.',
+      navAria: 'Main navigation',
+      navWorkbench: 'Folding workbench',
+      navCatalog: 'Reference catalog',
+      navPhysics: 'Physics reference',
+      navCli: 'Python & CLI',
+      navRepo: 'Repository',
+      themeAria: 'Visual theme',
+      themeSystem: 'System',
+      themeDark: 'Dark',
+      themeLight: 'Light',
+      workbenchAria: 'Dedispersion and folding workbench',
+      sec1Legend: '1. Observation',
+      labelPulsar: 'Canonical pulsar (synthetic data)',
+      labelFil: 'Or open SIGPROC file (.fil)',
+      hintFil: 'Local browser parsing (8, 16, or 32 bit). No files are uploaded to external servers.',
+      statusLoading: 'Loading reference observation...',
+      sec2Legend: '2. Trial parameters',
+      labelTrialDm: 'Trial DM',
+      labelExactDm: 'Exact value (pc cm⁻³)',
+      labelPeriod: 'Period',
+      labelExactPeriod: 'Exact value (ms)',
+      labelBins: 'Phase bins',
+      labelDynSpec: 'Dynamic spectrum',
+      radioRaw: 'Raw (with ν⁻² sweep)',
+      radioDedisp: 'Dedispersed at current DM',
+      btnDmSearch: 'DM sweep',
+      btnReset: 'Nominal',
+      btnExport: 'Export JSON',
+      btnPrint: 'Print sheet',
+      sec3Legend: '3. Session diagnostics',
+      metaSource: 'Source',
+      metaFormat: 'Format',
+      metaBand: 'Band',
+      metaFreqOrder: 'Freq. order',
+      metaDuration: 'Duration',
+      metaTsamp: 'Sampling',
+      metaBandDelay: 'Delay Δt',
+      metaSmear: 'Ch. smearing',
+      metaSnr: 'Peak S/N',
+      metaChi2: 'Reduced χ²',
+      metaW50: 'Width W50',
+      metaPeakPhase: 'Peak phase',
+      metaDmBest: 'Best DM',
+      sheetLoading: 'Loading metadata...',
+      fig1Title: 'Fig. 1 — Folded average profile',
+      fig1Caption: 'Two full rotational phase cycles [0, 2]. The dashed line marks the off-pulse baseline and the caliper shows the full width at half maximum (W50).',
+      fig2Title: 'Fig. 2 — Subintegrations',
+      fig2Caption: 'A correct period keeps the pulse along a vertical band; a period offset ΔP tilts the track with slope dϕ/dt = −ΔP / P₀².',
+      fig3Title: 'Fig. 3 — Dynamic spectrum',
+      fig3Caption: 'Monochrome intensity scale (higher contrast = higher power). Switch to "Dedispersed at current DM" to verify that the ν⁻² dispersive curvature disappears.',
+      fig4Title: 'Fig. 4 — DM trial curve',
+      fig4Caption: 'Folded-profile signal-to-noise ratio across local trial DM values. The dashed red line marks the currently applied DM.',
+      catHeading: 'Reference pulsar catalog',
+      catIntro: 'Six well-known reference pulsars for testing incoherent dedispersion and epoch folding. Each row lists the nominal spin period, dispersion measure, and observing band used in the local simulation.',
+      catColPulsar: 'Pulsar',
+      catColClass: 'Class',
+      catColDist: 'Dist. (kpc)',
+      catColBand: 'Synthetic band',
+      catColNotes: 'Notes',
+      catColAction: 'Action',
+      catLoadBtn: 'Load',
+      catFootnote: 'Rounded nominal parameters from the public ATNF Pulsar Catalogue (Manchester et al., 2005, AJ 129, 1993).',
+      physHeading: 'Physics reference and implemented conventions',
+      physH1: '1. Cold interstellar plasma dispersive delay',
+      physP1: 'A radio wave of frequency ν propagating through the cold interstellar plasma travels at group velocity v<sub>g</sub> &lt; c. The line-of-sight integral of free electron density defines the dispersion measure DM = ∫ n<sub>e</sub> dl (in pc cm⁻³). The arrival time delay at frequency ν relative to a reference ν<sub>ref</sub> is:',
+      physP2: 'Both the Python core (<code>src/pulsar_lite/core/physics.py</code>) and this web interface explicitly adopt the standard pulsar timing convention (Lorimer &amp; Kramer; TEMPO / TEMPO2 / PRESTO):',
+      physH2: '2. Incoherent dedispersion and intrachannel smearing',
+      physP3: 'For detected, channelized data (<em>search mode</em> in SIGPROC or PSRFITS), <code>pulsar-lite</code> applies strictly <strong>incoherent dedispersion</strong>: each frequency channel is shifted by an integer number of samples and valid channels are averaged (ignoring uncovered edges via <code>NaN</code>). This is not equivalent to coherent dedispersion on complex baseband voltages. Within each channel of width |Δν<sub>ch</sub>|, an irreducible instrumental broadening remains:',
+      physH3: '3. Epoch folding and subintegration drift',
+      physP4: 'Given the dedispersed time series and a topocentric period P, each sample at absolute time t is assigned phase ϕ(t) = ((t − t₀) / P) mod 1. When splitting the observation into consecutive subintegrations while preserving the reference epoch t₀, a period error ΔP = P − P₀ introduces a linear phase drift visible as a diagonal track in Fig. 2:',
+      cliHeading: 'Python package, CLI, and desktop application',
+      cliIntro: 'The repository includes the <code>pulsar_lite</code> library, a <code>typer</code> CLI for SIGPROC <code>.fil</code> and search-mode PSRFITS files, and an optional PySide6 / PyQtGraph desktop interface.',
+      cliCode: `# Local installation (CLI core + Python API)
+git clone https://github.com/lorenhey/pulsar-lite.git
+cd pulsar-lite
+pip install -e .
+
+# Optional: PySide6 / PyQtGraph desktop GUI
+pip install -e ".[gui]"
+
+# CLI commands
+pulsar-lite demo
+pulsar-lite inspect observation.fil
+pulsar-lite dedisperse observation.fil 26.764
+pulsar-lite fold observation.fil 26.764 0.71452 --bins 64
+pulsar-lite report observation.fil 26.764 0.71452
+pulsar-lite gui`,
+      scopeColTool: 'Tool',
+      scopeColPurpose: 'Primary purpose',
+      scopePulsarLite: 'Fast inspection, teaching, visual verification of known pulsars, and local DM/period refinement.',
+      scopePresto: 'Survey-scale blind searches, massive FFTs, acceleration/jerk searches, and large DM trials.',
+      scopeDspsr: 'Coherent dedispersion on raw baseband voltages, full polarimetry, and large-scale archiving.',
+      scopePint: 'High-precision relativistic pulsar timing (TOAs, barycentric ephemerides, and binary models).',
+      footerLicense1: '<strong>pulsar-lite</strong> — Dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal (Public Domain Dedication)</a> (<a href="https://github.com/lorenhey/pulsar-lite/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>).',
+      footerLicense2: 'The CC0 1.0 dedication applies to all original work in this repository (Python code, tests, documentation, and static web app with zero third-party assets). External dependencies declared in <code>pyproject.toml</code> retain their respective original licenses.'
+    }
+  };
+
+  const LANG_STORAGE_KEY = 'pulsar-lite-lang';
+  let currentLang = document.documentElement.dataset.lang === 'en' ? 'en' : 'es';
+
   const appState = {
     currentPulsar: PulsarCatalog.PULSARS[0],
     observation: null,
@@ -17,7 +222,9 @@ document.addEventListener('DOMContentLoaded', () => {
     dynMode: 'raw',
     foldResult: null,
     subintegrations: null,
-    dmCurve: null
+    dmCurve: null,
+    statusKind: null,
+    statusPayload: null
   };
 
   // Controls
@@ -40,6 +247,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnExportJson = document.getElementById('btn-export-json');
   const btnPrint = document.getElementById('btn-print');
   const themeButtons = document.querySelectorAll('.theme-btn');
+  const langButtons = document.querySelectorAll('.lang-btn');
+  const cliCodeBlock = document.getElementById('cli-code-block');
 
   // Theme controller (System default / Dark / Light)
   const THEME_STORAGE_KEY = 'pulsar-lite-theme';
@@ -139,29 +348,116 @@ document.addEventListener('DOMContentLoaded', () => {
   // Catalog table
   const catalogTbody = document.getElementById('catalog-tbody');
 
-  // Populate pulsar selector & catalog table
+  // Populate pulsar selector once
   PulsarCatalog.PULSARS.forEach((p) => {
     const opt = document.createElement('option');
     opt.value = p.id;
     opt.textContent = `${p.name} (${(p.periodS * 1000).toFixed(1)} ms · DM ${p.dm.toFixed(1)})`;
     pulsarSelect.appendChild(opt);
+  });
 
-    if (catalogTbody) {
+  function renderCatalogTable() {
+    if (!catalogTbody) return;
+    const isEn = currentLang === 'en';
+    const loadLabel = I18N[currentLang].catLoadBtn;
+    catalogTbody.innerHTML = '';
+    PulsarCatalog.PULSARS.forEach((p) => {
       const tr = document.createElement('tr');
       const f0 = 1.0 / p.periodS;
+      const pType = isEn && p.typeEn ? p.typeEn : p.type;
+      const pNotes = isEn && p.notesEn ? p.notesEn : p.notes;
       tr.innerHTML = `
         <td class="col-name"><strong>${p.name}</strong><br><span class="muted">${p.jName}</span></td>
-        <td>${p.type}</td>
+        <td>${pType}</td>
         <td class="num">${(p.periodS * 1000).toFixed(3)}</td>
         <td class="num">${f0.toFixed(2)}</td>
         <td class="num">${p.dm.toFixed(3)}</td>
         <td class="num">${p.distanceKpc.toFixed(2)}</td>
         <td class="mono">${p.bandLabel}</td>
-        <td>${p.notes}</td>
-        <td class="col-action"><button type="button" class="btn-inline" data-load-pulsar="${p.id}">Cargar</button></td>
+        <td>${pNotes}</td>
+        <td class="col-action"><button type="button" class="btn-inline" data-load-pulsar="${p.id}">${loadLabel}</button></td>
       `;
       catalogTbody.appendChild(tr);
+    });
+  }
+
+  function renderStatusFromState() {
+    const isEn = currentLang === 'en';
+    if (appState.statusKind === 'synthetic' && appState.statusPayload) {
+      const p = appState.statusPayload;
+      setStatus(
+        isEn
+          ? `Calibrated synthetic observation: ${p.name} (${p.bandLabel}).`
+          : `Observación sintética calibrada: ${p.name} (${p.bandLabel}).`,
+        false
+      );
+    } else if (appState.statusKind === 'local' && appState.statusPayload) {
+      const obs = appState.statusPayload;
+      let msg = isEn
+        ? `Local file loaded: ${obs.sourceName} (${obs.nChans} ch, ${obs.nSamples} samples).`
+        : `Archivo local cargado: ${obs.sourceName} (${obs.nChans} ch, ${obs.nSamples} muestras).`;
+      if (obs.truncated) {
+        msg += isEn
+          ? ` Initial window capped out of ${obs.totalSamplesInFile} samples to preserve memory.`
+          : ` Ventana inicial acotada de ${obs.totalSamplesInFile} muestras para preservar memoria.`;
+      }
+      if (!obs.truePeriodS) {
+        msg += isEn
+          ? ' Enter the expected target period and DM.'
+          : ' Ingresá el período y DM esperados del objetivo.';
+      }
+      setStatus(msg, false);
     }
+  }
+
+  function applyLang(lang, rerender = true) {
+    currentLang = lang === 'en' ? 'en' : 'es';
+    document.documentElement.dataset.lang = currentLang;
+    document.documentElement.lang = currentLang;
+
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    } catch (e) {}
+
+    const dict = I18N[currentLang];
+    document.title = dict.pageTitle;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-html');
+      if (dict[key] !== undefined) el.innerHTML = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (dict[key] !== undefined) el.setAttribute('aria-label', dict[key]);
+    });
+    if (cliCodeBlock && dict.cliCode) {
+      cliCodeBlock.textContent = dict.cliCode;
+    }
+
+    langButtons.forEach((btn) => {
+      const active = btn.getAttribute('data-lang-value') === currentLang;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    renderCatalogTable();
+    renderStatusFromState();
+
+    if (rerender && appState.observation) {
+      processAndRender();
+      if (appState.dmCurve) {
+        PulsarPlotter.renderDmCurve(dmCurveContainer, appState.dmCurve, appState.trialDm);
+      }
+    }
+  }
+
+  langButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyLang(btn.getAttribute('data-lang-value'), true);
+    });
   });
 
   if (catalogTbody) {
@@ -191,13 +487,18 @@ document.addEventListener('DOMContentLoaded', () => {
     filFileInput.addEventListener('change', async () => {
       const file = filFileInput.files && filFileInput.files[0];
       if (!file) return;
-      setStatus(`Leyendo ${file.name}...`, false);
+      const isEn = currentLang === 'en';
+      appState.statusKind = null;
+      setStatus(isEn ? `Reading ${file.name}...` : `Leyendo ${file.name}...`, false);
       try {
         const buffer = await file.arrayBuffer();
         const obs = PulsarEngine.parseSigprocFilterbank(buffer, file.name);
         loadLocalObservation(obs);
       } catch (err) {
-        setStatus(`Error al abrir ${file.name}: ${err.message}`, true);
+        setStatus(
+          isEn ? `Error opening ${file.name}: ${err.message}` : `Error al abrir ${file.name}: ${err.message}`,
+          true
+        );
       }
     });
   }
@@ -360,7 +661,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     appState.observation = obs;
-    setStatus(`Observación sintética calibrada: ${p.name} (${p.bandLabel}).`, false);
+    appState.statusKind = 'synthetic';
+    appState.statusPayload = p;
+    renderStatusFromState();
     updateControlBounds();
     processAndRender();
     runDmSearch();
@@ -374,14 +677,9 @@ document.addEventListener('DOMContentLoaded', () => {
     appState.trialDm = appState.nominalDm;
     appState.trialPeriodS = appState.nominalPeriodS;
 
-    let msg = `Archivo local cargado: ${obs.sourceName} (${obs.nChans} ch, ${obs.nSamples} muestras).`;
-    if (obs.truncated) {
-      msg += ` Ventana inicial acotada de ${obs.totalSamplesInFile} muestras para preservar memoria.`;
-    }
-    if (!obs.truePeriodS) {
-      msg += ' Ingresá el período y DM esperados del objetivo.';
-    }
-    setStatus(msg, false);
+    appState.statusKind = 'local';
+    appState.statusPayload = obs;
+    renderStatusFromState();
     updateControlBounds();
     processAndRender();
     runDmSearch();
@@ -399,15 +697,23 @@ document.addEventListener('DOMContentLoaded', () => {
       appState.dynMode
     );
     if (figDynTag) {
-      figDynTag.textContent = appState.dynMode === 'dedispersed'
-        ? `Dedispersado · DM = ${appState.trialDm.toFixed(2)} pc cm⁻³`
-        : `Crudo · trayectoria ν⁻² para DM = ${appState.trialDm.toFixed(2)}`;
+      const isEn = currentLang === 'en';
+      if (appState.dynMode === 'dedispersed') {
+        figDynTag.textContent = isEn
+          ? `Dedispersed · DM = ${appState.trialDm.toFixed(2)} pc cm⁻³`
+          : `Dedispersado · DM = ${appState.trialDm.toFixed(2)} pc cm⁻³`;
+      } else {
+        figDynTag.textContent = isEn
+          ? `Raw · ν⁻² sweep for DM = ${appState.trialDm.toFixed(2)}`
+          : `Crudo · trayectoria ν⁻² para DM = ${appState.trialDm.toFixed(2)}`;
+      }
     }
   }
 
   function processAndRender() {
     const obs = appState.observation;
     if (!obs) return;
+    const isEn = currentLang === 'en';
 
     // 1. Incoherent dedispersion (never coherent)
     const dedispersed = PulsarEngine.dedisperseIncoherent(obs, appState.trialDm);
@@ -432,9 +738,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sheetSubline) {
       const tsampUs = obs.tsampS * 1e6;
       const tsampStr = tsampUs >= 1000 ? `${(obs.tsampS * 1000).toFixed(2)} ms` : `${tsampUs.toFixed(0)} µs`;
+      const methodNote = isEn
+        ? 'Incoherent dedispersion (no barycentric correction)'
+        : 'Dedispersión incoherente (sin corrección baricéntrica)';
       sheetSubline.textContent =
         `${obs.formatName} · ${obs.lowestFreq.toFixed(1)}–${obs.highestFreq.toFixed(1)} MHz (${obs.nChans} ch) · ` +
-        `tsamp = ${tsampStr} · Dedispersión incoherente (sin corrección baricéntrica)`;
+        `tsamp = ${tsampStr} · ${methodNote}`;
     }
 
     if (metaEls.source) metaEls.source.textContent = obs.sourceName;
@@ -443,7 +752,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (metaEls.freqOrder) metaEls.freqOrder.textContent = orderLabel;
     if (metaEls.duration) {
       const durStr = obs.durationS < 1.0 ? `${(obs.durationS * 1000).toFixed(1)}\u00A0ms` : `${obs.durationS.toFixed(2)}\u00A0s`;
-      metaEls.duration.textContent = `${durStr} (${obs.nSamples}\u00A0m.)`;
+      const sampUnit = isEn ? 'samp.' : 'm.';
+      metaEls.duration.textContent = `${durStr} (${obs.nSamples}\u00A0${sampUnit})`;
     }
     if (metaEls.tsamp) metaEls.tsamp.textContent = `${(obs.tsampS * 1e6).toFixed(1)}\u00A0µs`;
     if (metaEls.bandDelay) metaEls.bandDelay.textContent = `${(bandDelayS * 1000.0).toFixed(2)}\u00A0ms`;
@@ -457,12 +767,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (diagNote) {
       const notes = [];
       if (foldRes.snr >= 6.0) {
-        notes.push(`Señal periódica detectable (S/N = ${foldRes.snr.toFixed(1)}\u00A0σ, χ² red. = ${foldRes.chi2.toFixed(1)}).`);
+        notes.push(
+          isEn
+            ? `Detectable periodic signal (S/N = ${foldRes.snr.toFixed(1)}\u00A0σ, red. χ² = ${foldRes.chi2.toFixed(1)}).`
+            : `Señal periódica detectable (S/N = ${foldRes.snr.toFixed(1)}\u00A0σ, χ² red. = ${foldRes.chi2.toFixed(1)}).`
+        );
       } else {
-        notes.push(`Señal débil o desalineada (S/N = ${foldRes.snr.toFixed(1)}\u00A0σ); revisar DM y período.`);
+        notes.push(
+          isEn
+            ? `Weak or misaligned signal (S/N = ${foldRes.snr.toFixed(1)}\u00A0σ); check DM and period.`
+            : `Señal débil o desalineada (S/N = ${foldRes.snr.toFixed(1)}\u00A0σ); revisar DM y período.`
+        );
       }
       if (chanSmearS * 1000.0 > foldRes.w50Ms * 0.45) {
-        notes.push(`Aviso: smearing intracanal (${(chanSmearS * 1000).toFixed(2)}\u00A0ms) comparable al ancho del pulso.`);
+        notes.push(
+          isEn
+            ? `Notice: intrachannel smearing (${(chanSmearS * 1000).toFixed(2)}\u00A0ms) is comparable to the pulse width.`
+            : `Aviso: smearing intracanal (${(chanSmearS * 1000).toFixed(2)}\u00A0ms) comparable al ancho del pulso.`
+        );
       }
       diagNote.textContent = notes.join(' ');
     }
@@ -542,6 +864,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
+
+  // Sync language UI before first synthetic load
+  applyLang(currentLang, false);
 
   // Initial load: PSR B0329+54
   loadSyntheticPulsar(appState.currentPulsar);
